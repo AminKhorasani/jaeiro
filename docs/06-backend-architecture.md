@@ -2,7 +2,22 @@
 
 > Purpose: This document defines the executable and definitive architecture of the application layer of the Jairo MVP backend — the NestJS modular structure, API contracts, OTP authentication flow, RBAC, moderation, reputation computation, background jobs, file storage, rate limiting, security, and the **complete list of endpoints**. This file is a subset of [`00-shared-conventions.md`](./00-shared-conventions.md) (the definitive reference for all names, enums, business rules, and stack decisions). For exact column names and the data schema, refer to [`05-database-schema-erd.md`](./05-database-schema-erd.md); for admin panel flows, refer to [`08-admin-panel.md`](./08-admin-panel.md); and for security/privacy/content moderation details, refer to [`10-security-privacy-moderation.md`](./10-security-privacy-moderation.md).
 
-Version: `v1.0 (MVP)` — Scope: Tehran only — Runtime: **NestJS (Node.js 20 + TypeScript)** — DB: **PostgreSQL 15 + PostGIS + Prisma** — Cache/Queue: **Redis + BullMQ**.
+Version: `v1.0 (MVP)` — Scope: Tehran only.
+
+> ### ⚠️ Implementation status (2026-08) — read this first
+>
+> This document specifies **NestJS**. The MVP is **not** built on NestJS, and that deviation is **ratified** (see the table at the top of [`00-shared-conventions.md`](./00-shared-conventions.md)).
+>
+> | This doc specifies | Actually implemented |
+> |---|---|
+> | NestJS service (Node 20 + TS) | **Next.js 15 App Router Route Handlers** under `/api/v1`, in the same app as the web UI |
+> | Modules / controllers / providers / DI | `src/lib/*` (infra) → `src/server/*` (domain) → `src/app/api/v1/*` (transport) |
+> | PostgreSQL 15 + **PostGIS** | PostgreSQL 16; coordinates as `Decimal(10,7)`, PostGIS deferred until radius search ships |
+> | **Redis + BullMQ** for cache, rate limits, jobs | Not used in the MVP. OTP state and rate limits live in `otp_requests` (Postgres); reputation/rank/badges are computed inline or on demand |
+>
+> **Still authoritative in this document:** the REST contract (`/api/v1/<plural-kebab>`, snake_case payloads), the response/error envelope, the endpoint list, RBAC rules, moderation flows, and the reputation/badge semantics. All of those are implemented as written.
+>
+> The internal layering was kept clean specifically so a later extraction to a standalone NestJS service is mechanical rather than a rewrite.
 
 ---
 

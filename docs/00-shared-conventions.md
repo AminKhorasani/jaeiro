@@ -4,6 +4,19 @@
 
 Version: `v1.0 (MVP)` — Date: 1405/04 (June 2026) — Scope: Tehran only.
 
+> ### ⚠️ Ratified implementation deviations (2026-08)
+>
+> This document was written before implementation. Four decisions below were **deliberately changed during the build and are now ratified** — the code is correct and this document is amended, not the other way round. Rationale for each is in [`IMPLEMENTATION_NOTES.md`](../IMPLEMENTATION_NOTES.md).
+>
+> | Canon said | Implementation | Status |
+> |---|---|---|
+> | Backend = **NestJS**, separate service (§5) | **Next.js 15 App Router + Route Handlers** under `/api/v1`, same app | ✅ Ratified. Internal layering (`lib/` infra → `server/` domain → `app/api/v1` transport) keeps a later extraction mechanical. |
+> | Admin = **separate app** on `admin.jairo.app` (§5) | `/admin` route group **inside the same app**, RBAC enforced server-side | ✅ Ratified for MVP. One deploy, shared types; revisit if admin ever needs a different security boundary. |
+> | Enums = **TEXT + CHECK** (§3, D-14) | **Native Postgres/Prisma enums** | ✅ Ratified. End-to-end type safety; adding a value costs one migration. |
+> | Map = **Neshan** (§5, D-2) | **Leaflet + free keyless OpenStreetMap/Carto tiles**; no Google, no key, no geocoding/routing | ✅ Ratified for MVP. Provider abstraction in `src/components/map/provider.ts` keeps a Neshan/Map.ir migration to a single entry. |
+>
+> Everything else in this document — entity names, enum *values*, business rules, the reputation formula, and badge conditions — remains authoritative and is implemented as written.
+
 ---
 
 ## 1. Product Summary (one line)
@@ -56,7 +69,9 @@ Entity name (singular, PascalCase in prose), table name (plural, snake_case), an
 
 ## 3. Enums (Authoritative Reference)
 
-All enums are stored as strings (more readable for future AI data). Values are lowercase snake_case.
+All enum **values** below are authoritative and lowercase snake_case.
+
+> **Storage (ratified 2026-08):** implemented as **native Postgres enums**, not `TEXT + CHECK` as originally specified (see the ratified-deviations table at the top). The values are identical either way; only the storage mechanism changed.
 
 ### vendor_type
 `restaurant` | `cafe` | `fast_food` | `juice_ice_cream`
@@ -187,7 +202,7 @@ These decisions were made by the CTO and are assumed identically across Backend/
 |---|---|---|---|
 | Database | **PostgreSQL 15 + PostGIS** | Geographic map search, strong relations, ready for `pgvector` (future AI) | — |
 | ORM/migration | **Prisma** (or TypeORM) | type-safe, clean migrations | — |
-| Backend | **NestJS (Node.js + TypeScript)** | Modular structure, RBAC, same language as the frontend, clean DI | — |
+| Backend | ~~NestJS~~ → **Next.js 15 Route Handlers** (`/api/v1`, same app) | Ratified 2026-08. One app, one deploy, shared Zod schemas/types; clean internal layering keeps a NestJS extraction mechanical | NestJS extraction if the API outgrows the web app |
 | Cache / OTP / rate-limit | **Redis** | TTL for OTP, throttling, counters | — |
 | Background jobs | **BullMQ (on Redis)** | reputation, badge, rank recompute, moderation hooks | — |
 | Frontend | **Next.js 14+ (App Router) + React + TypeScript** | SSR/SSG for SEO of vendor/collection pages | — |
@@ -195,12 +210,12 @@ These decisions were made by the CTO and are assumed identically across Backend/
 | Server state | **TanStack Query (React Query)** | caching, revalidation | — |
 | Client state | **Zustand** | Lightweight for UI state (filters, modals) | — |
 | Form/validation | **react-hook-form + Zod** | Sharing the schema with the backend | — |
-| Map | **Neshan Maps (نشان)** + Leaflet rendering | Reliability in Iran, Persian API, in-house routing/geocoding | Mapbox/Google if restrictions are lifted |
-| SMS/OTP | **Kavenegar** (or SMS.ir) | Dedicated OTP panel, domestic reliability | — |
+| Map | ~~Neshan~~ → **Leaflet + free keyless OpenStreetMap/Carto raster tiles** | Ratified 2026-08. No key, no paid API, no geocoding/routing; coordinates come from our own DB. Google tiles explicitly removed | Neshan/Map.ir — one entry in `MAP_STYLES` |
+| SMS/OTP | **Kavenegar** (or SMS.ir) | Implemented behind a `SmsProvider` seam (`src/lib/sms/`); OTP codes stored as keyed HMAC, never plaintext | SMS.ir — one file + one env value |
 | File/image storage | **ArvanCloud Object Storage (S3-compatible)** | Domestic CDN, compatible with the S3 SDK | — |
 | Auth | **JWT (short-lived access) + Refresh token** on phone+OTP | stateless, compatible with future mobile | — |
 | Product analytics | **PostHog (self-hosted)** | event tracking, funnels, can be self-hosted | — |
-| Admin Panel | Separate Next.js app (`admin.jairo.app`) on the same API + RBAC | Security and deployment separation | — |
+| Admin Panel | ~~Separate app~~ → **`/admin` route group in the same app** + RBAC | Ratified 2026-08. Server-side RBAC gives the security boundary; one deploy | Separate app if a stricter network boundary is needed |
 | Search | **Postgres Full-Text (FTS)** in Persian | Sufficient for MVP | Meilisearch/Elasticsearch |
 | Deployment | Docker + (ArvanCloud / domestic infrastructure) | — | — |
 

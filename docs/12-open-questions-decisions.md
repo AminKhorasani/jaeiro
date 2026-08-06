@@ -4,6 +4,26 @@
 
 Version: `v1.0 (MVP)` — Scope: Tehran only — Ownership: CPO (with consensus of CTO and Admin lead).
 
+> ### ⚠️ Decision status update (2026-08)
+>
+> Several items below have since been **decided and implemented**. This block records the outcome; the original entries are kept for context.
+>
+> | ID | Outcome |
+> |---|---|
+> | **D-1** | ⚠️ **Amended.** Backend is **Next.js 15 Route Handlers**, not NestJS. Frontend/DB/Prisma as specified. Ratified. |
+> | **D-2** | ⚠️ **Amended.** Map is **Leaflet + free keyless OpenStreetMap/Carto tiles**. No Neshan, no Google, no key, no geocoding/routing in the MVP. Provider abstraction retained for a later Neshan/Map.ir migration. |
+> | **D-3** | ✅ **Approved & implemented.** Kavenegar behind a `SmsProvider` seam (`src/lib/sms/`). Needs a live account + approved template before launch. |
+> | **D-6** | ✅ **Approved & implemented.** UUID v7 everywhere + slug for public URLs. |
+> | **D-7** | ✅ **Approved & implemented.** snake_case payloads, `/api/v1/<plural-kebab>` routes. |
+> | **D-8 / D-9** | ✅ **Approved & implemented** with the canon numbers, pending real-data calibration. |
+> | **D-10** | ✅ **Approved & implemented.** Vote is toggleable, one per `(review_id, user_id)`, never on your own review, only on `approved` reviews. |
+> | **D-11** | ✅ **Approved & implemented.** Moderation-first for Review and VendorSubmission. |
+> | **D-14** | ⚠️ **Amended.** Enums are **native Postgres enums**, not `TEXT + CHECK`. Values unchanged. Ratified. |
+> | **D-17** | ✅ **Implemented and tightened.** Codes are stored as keyed HMAC (never plaintext), generated with a CSPRNG, verified in constant time, and burned after max attempts. Limits: 60s resend, 5/phone/hour, 10/phone/day, 20/IP/hour, 5 attempts. |
+> | **D-12** | ❌ **Not yet implemented.** No refresh-token table; sessions are a single long-lived JWT and are not revocable on ban. Still open. |
+> | **Q-2** | ✅ **Decided: one active review per (user, vendor)**, enforced in the database, with an edit path. Editing an approved review re-enters moderation when the rating or text meaningfully changes. This closes the duplicate-review reputation-farming hole. |
+> | **Q-4** | ✅ **Decided: option (a)** — single `hero_media_id` per vendor, admin-set URL. `media_assets` remains schema-ready but unused. No user photo upload in the MVP. |
+
 ---
 
 ## 1. Introduction: Two Types of Items in This Document

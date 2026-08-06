@@ -31,12 +31,19 @@ The schema implements all 25 canonical tables + `otp_requests` + `analytics_even
 
 Field naming: Prisma scalar fields are **snake_case** (match DB columns exactly, per canon) via `@@map` to plural snake_case tables; relations are named for readability.
 
+**Migrations (added 2026-08):** the project previously used `prisma db push` with **no migration history**. It now uses `prisma migrate` with a committed history under `prisma/migrations/`, baselined from the existing schema. `npm run setup` runs `migrate deploy`. Full workflow and rules: [`MIGRATION_NOTES.md`](./MIGRATION_NOTES.md).
+
 ## 3. Auth & OTP
 
-- Phone + OTP. **Mock provider** in dev: code is the env `OTP_DEV_CODE` (`123456`), also `console.log`-ed; `request-otp` returns it in dev only.
-- OTP stored in `otp_requests` (code, attempts, expiry, ip) — gives real **rate-limiting** (per-phone/hour + resend window + max attempts) and an audit trail without requiring Redis to boot the app.
-- Session = **JWT in an httpOnly cookie** signed with `jose` (`src/lib/session.ts`). `requireUser`/`requireAdmin`/`requireSuperAdmin` in `src/lib/auth.ts`.
-- A real SMS provider (Kavenegar, per docs) is a drop-in replacement in `src/lib/otp.ts`.
+> Updated 2026-08 — hardened; the notes below describe the current behaviour.
+
+- Phone + OTP. Session = **JWT in an httpOnly cookie** signed with `jose` (`src/lib/session.ts`). `requireUser`/`requireAdmin`/`requireSuperAdmin` in `src/lib/auth.ts`.
+- **Codes are never stored in plaintext.** `otp_requests.code_hash` holds `HMAC-SHA256(phone:code)` keyed with `AUTH_SECRET` (`docs/10` D-17). A 6-digit code has only 10⁶ possible values, so a plain digest would be trivially reversible from a database dump; keying with the server secret means reading the database is not enough to recover or forge codes, and binding the phone number stops a hash being replayed for another number. Verification uses `timingSafeEqual`.
+- Codes are generated with `crypto.randomInt`, not `Math.random`.
+- **Layered rate limits:** resend window (60s), per-phone/hour (5), per-phone/day (10), per-IP/hour (20), max verification attempts (5). Reaching max attempts *burns* the code rather than just refusing it. Issuing a new code invalidates any earlier outstanding ones.
+- **Environment fails closed** (`src/lib/env.ts`): in production `AUTH_SECRET` is required, must be ≥32 chars, and must not be the `.env.example` placeholder; the OTP mock provider is hard-disabled and cannot be switched on; `SMS_PROVIDER=mock` is rejected. Values are read through getters so misconfiguration fails the request that needs them rather than the module import (which keeps `next build` working without runtime secrets). `checkProductionEnv()` is available for deploy smoke tests.
+- **SMS delivery goes through a provider seam** (`src/lib/sms/`): a `SmsProvider` interface with a dev-only `mock` sender and a real **Kavenegar** implementation (`verify/lookup` OTP endpoint, timeout + abort + API status checking). Credentials come from `KAVENEGAR_API_KEY` / `KAVENEGAR_OTP_TEMPLATE` and are never committed. Adding SMS.ir later is one file plus one env value.
+- Delivery failure returns a 502 with a Persian message instead of a generic 500 — a user must never see a success screen for an SMS that was never sent.
 
 ## 4. Reputation engine (`src/lib/reputation.ts`)
 
@@ -62,7 +69,17 @@ Canonical formula, clamped at 0:
 
 ## 7. Map
 
-`src/components/map/MapView.tsx` projects lat/lng onto a styled Tehran bounding-box canvas with clickable pins + a vendor preview card — fully interactive, **no external map key needed**. It is "Neshan-ready": there is a `TODO(neshan)` and `NEXT_PUBLIC_NESHAN_MAP_KEY` env; swapping the canvas for the Neshan SDK keeps the same `pins`/`onSelect` contract.
+> Corrected 2026-08: this section previously described a bounding-box canvas placeholder. That has not been the implementation for some time — the map is real Leaflet.
+
+**Stack:** React Leaflet 5 + Leaflet 1.9, rendered client-only (`dynamic(..., { ssr: false })`) because Leaflet needs `window`.
+
+**Implemented:** vendor markers from our own DB (brand teardrop `divIcon`, no marker image assets), popup vendor cards, auto `fitBounds` on filter change, fullscreen mode, a base-style switcher persisted to `localStorage`, and a Divar-style freehand lasso (pointer events, mouse/touch/pen) that filters pins with a client-side ray-casting point-in-polygon test.
+
+**Tile policy (approved MVP decision):** free, **keyless** raster tiles only — OpenStreetMap (default) plus three Carto styles. **No Google tiles**, no paid map API, no map key. The Google tile styles that previously shipped were removed in `fix(map): remove Google tiles and default to OpenStreetMap`.
+
+**Explicitly not used:** geocoding, reverse geocoding, and routing services. Vendor coordinates come only from `vendors.latitude/longitude`; "directions" is a plain external navigation URL built from lat/lng and handed to the user's device — not an API call.
+
+**Provider abstraction:** everything tile-related lives in `src/components/map/provider.ts`. Adding Neshan/Map.ir later means appending one entry to `MAP_STYLES` (reading its key from env in the `url`); `MapView`/`LeafletMap` consume only this module's exports and need no changes.
 
 ## 8. Images
 
@@ -76,9 +93,18 @@ Hero/cover images use `media_assets` (per schema) + a placeholder image service 
 
 ## 10. Known limitations / next steps
 
-- Map is a bounding-box placeholder, not the real Neshan SDK (wired for it).
-- No image **upload** UI; admin sets image URLs directly (ArvanCloud presigned-upload is the Phase-2 path per docs/06).
+> Refreshed 2026-08. Items resolved in the stabilization pass are struck through.
+
+- ~~Map is a bounding-box placeholder~~ → real Leaflet with keyless OSM/Carto tiles (§7).
+- ~~No real SMS provider~~ → Kavenegar implementation behind a provider seam (§3). *Still needs a live account + approved template before launch.*
+- ~~OTP stored in plaintext~~ → keyed HMAC hash (§3).
+- ~~Auth environment fails open~~ → required/validated in production (§3).
+- ~~No migration history~~ → baselined `prisma migrate` history ([`MIGRATION_NOTES.md`](./MIGRATION_NOTES.md)).
+- No image **upload** UI; admin sets image URLs directly (ArvanCloud presigned-upload is the Phase-2 path per docs/06). Seed images point at `picsum.photos`, which will not load reliably for Iranian users — real launch content needs domestically-hosted images.
 - Search is `ILIKE`, not Persian FTS; no Redis/BullMQ background jobs (counter reconciliation, weekly rank cron) — done inline/on-demand for MVP.
-- Analytics events persist to a local `analytics_events` table (no PII); docs prefer PostHog — swap the sink in `src/lib/analytics.ts`.
-- Tests: verified via a full runtime smoke test (auth → save → review → moderation → reputation) rather than an automated suite; adding Vitest/Playwright is the recommended next step.
-- Recommended next: real SMS provider, Neshan map, image uploads, Persian FTS, BullMQ jobs + nightly reconciliation, automated test suite, then Phase-2 chatbot on the collected data.
+- Analytics events persist to a local `analytics_events` table (no PII) and nothing reads them yet; docs prefer PostHog — swap the sink in `src/lib/analytics.ts`.
+- **No automated tests.** ESLint is not installed either, so `npm run lint` is unavailable; the check suite is `tsc --noEmit` + `prisma validate`. Adding Vitest (reputation/moderation/OTP invariants) and Playwright (signup → review → moderation happy path) is the top engineering-hygiene gap.
+- No session revocation / refresh tokens (`docs/12` D-12) — a ban does not invalidate an outstanding 7-day session cookie.
+- No security headers/CSP, no health-check endpoint, no error tracking, no Dockerfile/CI.
+- Vazirmatn is loaded from a foreign CDN (jsDelivr) in `globals.css`; unreliable on Iranian networks. Self-hosting is queued.
+- Recommended next: automated test suite + CI, self-hosted font/images, PostHog or an internal analytics view, BullMQ jobs + nightly reconciliation, Persian FTS, image uploads, then the Phase-2 chatbot on the collected community data.

@@ -4,6 +4,16 @@
 
 Version: `v1.0 (MVP)` — Date: 1405/04 (June 2026) — Scope: Tehran only.
 
+> ### ⚠️ Implementation status (2026-08)
+>
+> This document assumes a **separate admin application** on `admin.jairo.app`. The MVP implements the admin panel as an **`/admin` route group inside the main Next.js app**, and that deviation is **ratified** (see [`00-shared-conventions.md`](./00-shared-conventions.md)).
+>
+> - Access control is enforced **server-side** on every admin page (layout-level redirect) and every admin API route (401/403 by role) — the security boundary is RBAC, not the domain.
+> - One app means one deploy and shared types/validation with the public site.
+> - Revisit only if admin ever needs a genuinely different network boundary (e.g. IP allowlisting or VPN-only access).
+>
+> Everything else here — the module list, moderation queues, RBAC matrix, audit-log requirements, and reputation management — is authoritative and implemented as written.
+
 > Canonical reference: all entity names, enums, statuses, the reputation formula, business rules, and the new entities (AdminAuditLog / ReputationLedger) come from [`00-shared-conventions.md`](./00-shared-conventions.md). If you find any conflict, that file takes precedence.
 >
 > Primary references for this document:
