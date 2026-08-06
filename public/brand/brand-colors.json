@@ -1,0 +1,34 @@
+{
+  "brand": "Jaeiro / جایی‌رو",
+  "assets_path": "/public/brand/",
+  "primary": "#F2620E",
+  "primary_alt": "#FF6B1A",
+  "primary_foreground": "#FFFFFF",
+  "primary_hover": "#D94F06",
+  "primary_pressed": "#B94104",
+  "primary_soft": "#FFF0E7",
+  "accent": "#C86A4A",
+  "background": "#FFF5EC",
+  "surface": "#FFFFFF",
+  "surface_warm": "#FFF9F2",
+  "border": "#E8D8C2",
+  "muted": "#F6E8D8",
+  "text_primary": "#1F1F1F",
+  "text_secondary": "#6F6258",
+  "success": "#3F8F5B",
+  "warning": "#F4A62A",
+  "error": "#D84C3E",
+  "rating_good": "#3F8F5B",
+  "rating_mid": "#F4A62A",
+  "rating_low": "#D84C3E",
+  "map_pin": "#F2620E",
+  "typography": {
+    "fa": "Vazirmatn, Tahoma, Arial, sans-serif",
+    "latin": "Sora, Inter, Arial, sans-serif"
+  },
+  "radius": {
+    "card": "24px",
+    "button": "14px",
+    "input": "16px"
+  }
+}

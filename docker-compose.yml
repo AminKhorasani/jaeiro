@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jaeiro-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jaeiro
+      POSTGRES_PASSWORD: jaeiro
+      POSTGRES_DB: jaeiro
+    ports:
+      - "5433:5432"
+    volumes:
+      - jaeiro_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jaeiro -d jaeiro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Included for parity with docs/06 (BullMQ/rate-limit). Optional for the MVP app to boot.
+  redis:
+    image: redis:7-alpine
+    container_name: jaeiro-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - jaeiro_redis:/data
+
+volumes:
+  jaeiro_pg:
+  jaeiro_redis:

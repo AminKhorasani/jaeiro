@@ -1,0 +1,799 @@
+// Jaeiro MVP — Prisma schema
+// Source of truth: docs/05-database-schema-erd.md + docs/00-shared-conventions.md
+//
+// MVP-pragmatic deviations (see IMPLEMENTATION_NOTES.md):
+//  - lat/lng stored as Decimal columns (PostGIS-ready) instead of geography(Point,4326).
+//  - enums implemented as native Prisma/Postgres enums (type-safe) instead of VARCHAR+CHECK.
+//  - search_vector / embedding columns omitted in MVP (search via ILIKE; pgvector reserved for Phase 2).
+// Naming: snake_case scalar fields => snake_case columns; @@map => plural snake_case tables.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------- Enums -----------------------------
+
+enum user_role {
+  user
+  admin
+  super_admin
+}
+
+enum user_status {
+  active
+  suspended
+  banned
+  deleted
+}
+
+enum vendor_type {
+  restaurant
+  cafe
+  fast_food
+  juice_ice_cream
+}
+
+enum vendor_status {
+  active
+  inactive
+  closed
+  archived
+}
+
+enum review_experience_type {
+  dine_in
+  order
+  date
+  gathering
+  football
+  mafia
+  work_meeting
+  breakfast
+  birthday
+  other
+}
+
+enum review_status {
+  pending
+  approved
+  rejected
+  flagged
+  deleted
+}
+
+enum review_vote_type {
+  helpful
+  not_helpful
+}
+
+enum event_type {
+  football
+  mafia
+  music
+  discount
+  occasion
+  special_menu
+  tasting
+  gathering
+}
+
+enum event_status {
+  draft
+  active
+  ended
+  cancelled
+  inactive
+}
+
+enum event_user_action_type {
+  interested
+  going
+  went
+}
+
+enum user_vendor_action_type {
+  want_to_go
+  visited
+}
+
+enum vendor_submission_status {
+  pending
+  approved
+  rejected
+  duplicate
+  needs_more_info
+}
+
+enum report_entity_type {
+  vendor
+  review
+  event
+  collection
+  tag
+}
+
+enum report_reason {
+  wrong_info
+  closed_place
+  wrong_address
+  wrong_tag
+  inappropriate_review
+  wrong_event
+  inappropriate_content
+}
+
+enum report_status {
+  open
+  in_progress
+  resolved
+  dismissed
+}
+
+enum interest_category {
+  general
+  food
+  vibe
+  neighborhood
+}
+
+enum tag_category {
+  cuisine
+  vibe
+  occasion
+  feature
+  review_sentiment
+}
+
+enum chatbot_intent {
+  find_date_spot
+  find_football_spot
+  find_mafia_spot
+  find_cheap_spot
+  find_cafe
+  find_burger
+  find_breakfast
+  find_gathering
+  general
+  unknown
+}
+
+// ----------------------------- Identity -----------------------------
+
+model User {
+  id                          String      @id @default(uuid(7)) @db.Uuid
+  phone_number                String      @unique @db.VarChar(15) // PRIVATE — never in public API
+  phone_verified_at           DateTime?   @db.Timestamptz
+  display_name                String?     @db.VarChar(60)
+  username                    String?     @db.VarChar(30)
+  avatar_media_id             String?     @db.Uuid
+  bio                         String?     @db.VarChar(280)
+  age_range                   String?     @db.VarChar(10)
+  city                        String?     @default("tehran") @db.VarChar(50)
+  neighborhood                String?     @db.VarChar(60)
+  occupation                  String?     @db.VarChar(60)
+  role                        user_role   @default(user)
+  status                      user_status @default(active)
+  reputation_score            Int         @default(0)
+  reputation_rank             Int?
+  profile_completion          Int         @default(0) @db.SmallInt
+  approved_reviews_count      Int         @default(0)
+  helpful_votes_received      Int         @default(0)
+  not_helpful_votes_received  Int         @default(0)
+  approved_submissions_count  Int         @default(0)
+  valid_reports_count         Int         @default(0)
+  last_login_at               DateTime?   @db.Timestamptz
+  created_at                  DateTime    @default(now()) @db.Timestamptz
+  updated_at                  DateTime    @updatedAt @db.Timestamptz
+  deleted_at                  DateTime?   @db.Timestamptz
+
+  avatar_media         MediaAsset?         @relation("UserAvatar", fields: [avatar_media_id], references: [id])
+  interests            UserInterest[]
+  reviews              Review[]            @relation("ReviewAuthor")
+  moderated_reviews    Review[]            @relation("ReviewModerator")
+  review_votes         ReviewVote[]
+  vendor_actions       UserVendorAction[]
+  saved_vendors        SavedVendor[]
+  saved_collections    SavedCollection[]
+  event_actions        EventUserAction[]
+  submissions          VendorSubmission[]  @relation("SubmissionSubmitter")
+  reviewed_submissions VendorSubmission[]  @relation("SubmissionReviewer")
+  reports              Report[]            @relation("ReportReporter")
+  resolved_reports     Report[]            @relation("ReportResolver")
+  ledger_entries       ReputationLedger[]  @relation("LedgerSubject")
+  ledger_created       ReputationLedger[]  @relation("LedgerCreatedBy")
+  badges               UserBadge[]
+  chatbot_prompts      ChatbotPrompt[]
+  audit_logs           AdminAuditLog[]
+  created_vendors      Vendor[]            @relation("VendorCreatedBy")
+  created_events       Event[]             @relation("EventCreatedBy")
+  created_collections  Collection[]        @relation("CollectionCreatedBy")
+  uploaded_media       MediaAsset[]        @relation("MediaUploader")
+  analytics_events     AnalyticsEvent[]
+
+  @@index([reputation_score(sort: Desc)])
+  @@index([status])
+  @@index([created_at])
+  @@map("users")
+}
+
+model Interest {
+  id         String            @id @default(uuid(7)) @db.Uuid
+  slug       String            @unique @db.VarChar(50)
+  name_fa    String            @db.VarChar(60)
+  category   interest_category
+  icon       String?           @db.VarChar(60)
+  sort_order Int               @default(0) @db.SmallInt
+  is_active  Boolean           @default(true)
+  created_at DateTime          @default(now()) @db.Timestamptz
+  updated_at DateTime          @updatedAt @db.Timestamptz
+
+  users UserInterest[]
+
+  @@index([category, sort_order])
+  @@map("interests")
+}
+
+model UserInterest {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  user_id     String   @db.Uuid
+  interest_id String   @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz
+
+  user     User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  interest Interest @relation(fields: [interest_id], references: [id], onDelete: Restrict)
+
+  @@unique([user_id, interest_id])
+  @@index([user_id])
+  @@map("user_interests")
+}
+
+// ----------------------------- Catalog -----------------------------
+
+model Vendor {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  slug              String        @unique @db.VarChar(160)
+  name              String        @db.VarChar(120)
+  vendor_type       vendor_type
+  status            vendor_status @default(active)
+  description       String?       @db.Text
+  address           String?       @db.VarChar(300)
+  neighborhood      String?       @db.VarChar(60)
+  latitude          Decimal?      @db.Decimal(10, 7) // PostGIS-ready (lat)
+  longitude         Decimal?      @db.Decimal(10, 7) // PostGIS-ready (lng)
+  phone             String?       @db.VarChar(20)
+  price_range       Int?          @db.SmallInt // 1..4
+  hero_media_id     String?       @db.Uuid
+  instagram_handle  String?       @db.VarChar(40)
+  opening_hours     Json?
+  avg_rating        Decimal       @default(0) @db.Decimal(3, 2)
+  reviews_count     Int           @default(0)
+  saves_count       Int           @default(0)
+  visited_count     Int           @default(0)
+  want_to_go_count  Int           @default(0)
+  created_by        String?       @db.Uuid
+  created_at        DateTime      @default(now()) @db.Timestamptz
+  updated_at        DateTime      @updatedAt @db.Timestamptz
+  deleted_at        DateTime?     @db.Timestamptz
+
+  hero_media         MediaAsset?         @relation("VendorHero", fields: [hero_media_id], references: [id])
+  creator            User?               @relation("VendorCreatedBy", fields: [created_by], references: [id])
+  menu_items         MenuItem[]
+  reviews            Review[]
+  tags               VendorTag[]
+  events             Event[]
+  user_actions       UserVendorAction[]
+  saved_by           SavedVendor[]
+  collections        CollectionVendor[]
+  created_from_subs  VendorSubmission[]  @relation("SubmissionCreatedVendor")
+  duplicate_subs     VendorSubmission[]  @relation("SubmissionDuplicateVendor")
+
+  @@index([vendor_type, status])
+  @@index([status])
+  @@index([avg_rating(sort: Desc)])
+  @@index([neighborhood])
+  @@map("vendors")
+}
+
+model Tag {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  slug        String       @unique @db.VarChar(60)
+  name_fa     String       @db.VarChar(60)
+  category    tag_category
+  icon        String?      @db.VarChar(60)
+  usage_count Int          @default(0)
+  is_active   Boolean      @default(true)
+  created_at  DateTime     @default(now()) @db.Timestamptz
+  updated_at  DateTime     @updatedAt @db.Timestamptz
+
+  vendors VendorTag[]
+  reviews ReviewTag[]
+  events  EventTag[]  @relation("EventTagTag")
+
+  @@index([category, is_active])
+  @@map("tags")
+}
+
+model VendorTag {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  vendor_id  String   @db.Uuid
+  tag_id     String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  vendor Vendor @relation(fields: [vendor_id], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tag_id], references: [id], onDelete: Restrict)
+
+  @@unique([vendor_id, tag_id])
+  @@index([tag_id])
+  @@index([vendor_id])
+  @@map("vendor_tags")
+}
+
+model MenuItem {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  vendor_id    String   @db.Uuid
+  name         String   @db.VarChar(120)
+  description  String?  @db.VarChar(300)
+  price        Decimal? @db.Decimal(12, 0) // Rials
+  category     String?  @db.VarChar(60)
+  media_id     String?  @db.Uuid
+  is_signature Boolean  @default(false)
+  is_available Boolean  @default(true)
+  sort_order   Int      @default(0) @db.SmallInt
+  created_at   DateTime @default(now()) @db.Timestamptz
+  updated_at   DateTime @updatedAt @db.Timestamptz
+
+  vendor Vendor      @relation(fields: [vendor_id], references: [id], onDelete: Cascade)
+  media  MediaAsset? @relation("MenuItemMedia", fields: [media_id], references: [id])
+
+  @@index([vendor_id, sort_order])
+  @@map("menu_items")
+}
+
+// ----------------------------- Experience -----------------------------
+
+model Review {
+  id                       String                 @id @default(uuid(7)) @db.Uuid
+  vendor_id                String                 @db.Uuid
+  user_id                  String                 @db.Uuid
+  rating                   Int                    @db.SmallInt // overall 1..5
+  food_rating              Int?                   @db.SmallInt
+  value_rating             Int?                   @db.SmallInt
+  atmosphere_rating        Int?                   @db.SmallInt
+  service_rating           Int?                   @db.SmallInt
+  experience_type          review_experience_type
+  text                     String?                @db.Text
+  status                   review_status          @default(pending)
+  helpful_votes_count      Int                    @default(0)
+  not_helpful_votes_count  Int                    @default(0)
+  visited_at               DateTime?              @db.Date
+  moderated_by             String?                @db.Uuid
+  moderated_at             DateTime?              @db.Timestamptz
+  rejection_reason         String?                @db.VarChar(200)
+  created_at               DateTime               @default(now()) @db.Timestamptz
+  updated_at               DateTime               @updatedAt @db.Timestamptz
+  deleted_at               DateTime?              @db.Timestamptz
+
+  vendor    Vendor       @relation(fields: [vendor_id], references: [id], onDelete: Cascade)
+  author    User         @relation("ReviewAuthor", fields: [user_id], references: [id], onDelete: Cascade)
+  moderator User?        @relation("ReviewModerator", fields: [moderated_by], references: [id])
+  votes     ReviewVote[]
+  tags      ReviewTag[]
+
+  @@index([vendor_id, status])
+  @@index([user_id, created_at(sort: Desc)])
+  @@index([status, created_at])
+  @@index([experience_type])
+  @@map("reviews")
+}
+
+model ReviewTag {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  review_id  String   @db.Uuid
+  tag_id     String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  review Review @relation(fields: [review_id], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tag_id], references: [id], onDelete: Restrict)
+
+  @@unique([review_id, tag_id])
+  @@index([tag_id])
+  @@map("review_tags")
+}
+
+model ReviewVote {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  review_id  String           @db.Uuid
+  user_id    String           @db.Uuid
+  vote_type  review_vote_type
+  created_at DateTime         @default(now()) @db.Timestamptz
+  updated_at DateTime         @updatedAt @db.Timestamptz
+
+  review Review @relation(fields: [review_id], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([review_id, user_id])
+  @@index([user_id])
+  @@map("review_votes")
+}
+
+// ----------------------------- Events -----------------------------
+
+model Event {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  slug             String       @unique @db.VarChar(160)
+  vendor_id        String?      @db.Uuid
+  title            String       @db.VarChar(140)
+  event_type       event_type
+  status           event_status @default(draft)
+  description      String?      @db.Text
+  start_time       DateTime     @db.Timestamptz
+  end_time         DateTime?    @db.Timestamptz
+  location_text    String?      @db.VarChar(300)
+  latitude         Decimal?     @db.Decimal(10, 7)
+  longitude        Decimal?     @db.Decimal(10, 7)
+  cover_media_id   String?      @db.Uuid
+  price            Decimal?     @db.Decimal(12, 0)
+  reservation_required Boolean  @default(false)
+  capacity         Int?
+  interested_count Int          @default(0)
+  going_count      Int          @default(0)
+  went_count       Int          @default(0)
+  created_by       String?      @db.Uuid
+  created_at       DateTime     @default(now()) @db.Timestamptz
+  updated_at       DateTime     @updatedAt @db.Timestamptz
+  deleted_at       DateTime?    @db.Timestamptz
+
+  vendor       Vendor?           @relation(fields: [vendor_id], references: [id], onDelete: SetNull)
+  cover_media  MediaAsset?       @relation("EventCover", fields: [cover_media_id], references: [id])
+  creator      User?             @relation("EventCreatedBy", fields: [created_by], references: [id])
+  user_actions EventUserAction[]
+  tags         EventTag[]
+
+  @@index([status, end_time])
+  @@index([event_type])
+  @@index([vendor_id])
+  @@index([start_time])
+  @@map("events")
+}
+
+// Event <-> Tag (events can carry filter tags too)
+model EventTag {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  event_id   String   @db.Uuid
+  tag_id     String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  event Event @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  tag   Tag   @relation("EventTagTag", fields: [tag_id], references: [id], onDelete: Restrict)
+
+  @@unique([event_id, tag_id])
+  @@index([tag_id])
+  @@map("event_tags")
+}
+
+model EventUserAction {
+  id          String                  @id @default(uuid(7)) @db.Uuid
+  event_id    String                  @db.Uuid
+  user_id     String                  @db.Uuid
+  action_type event_user_action_type
+  created_at  DateTime                @default(now()) @db.Timestamptz
+  updated_at  DateTime                @updatedAt @db.Timestamptz
+
+  event Event @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, event_id])
+  @@index([event_id, action_type])
+  @@map("event_user_actions")
+}
+
+// ----------------------------- Curation & Save -----------------------------
+
+model Collection {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  slug           String    @unique @db.VarChar(160)
+  title          String    @db.VarChar(140)
+  description    String?   @db.Text
+  cover_media_id String?   @db.Uuid
+  is_featured    Boolean   @default(false)
+  is_public      Boolean   @default(true)
+  vendors_count  Int       @default(0)
+  saves_count    Int       @default(0)
+  sort_order     Int       @default(0) @db.SmallInt
+  created_by     String?   @db.Uuid
+  created_at     DateTime  @default(now()) @db.Timestamptz
+  updated_at     DateTime  @updatedAt @db.Timestamptz
+  deleted_at     DateTime? @db.Timestamptz
+
+  cover_media MediaAsset?        @relation("CollectionCover", fields: [cover_media_id], references: [id])
+  creator     User?              @relation("CollectionCreatedBy", fields: [created_by], references: [id])
+  vendors     CollectionVendor[]
+  saved_by    SavedCollection[]
+
+  @@index([is_featured, sort_order])
+  @@index([created_by])
+  @@map("collections")
+}
+
+model CollectionVendor {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  collection_id String   @db.Uuid
+  vendor_id     String   @db.Uuid
+  sort_order    Int      @default(0) @db.SmallInt
+  note          String?  @db.VarChar(280)
+  created_at    DateTime @default(now()) @db.Timestamptz
+
+  collection Collection @relation(fields: [collection_id], references: [id], onDelete: Cascade)
+  vendor     Vendor     @relation(fields: [vendor_id], references: [id], onDelete: Cascade)
+
+  @@unique([collection_id, vendor_id])
+  @@index([collection_id, sort_order])
+  @@index([vendor_id])
+  @@map("collection_vendors")
+}
+
+model SavedVendor {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  user_id    String   @db.Uuid
+  vendor_id  String   @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  user   User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  vendor Vendor @relation(fields: [vendor_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, vendor_id])
+  @@index([user_id, created_at(sort: Desc)])
+  @@map("saved_vendors")
+}
+
+model SavedCollection {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  user_id       String   @db.Uuid
+  collection_id String   @db.Uuid
+  created_at    DateTime @default(now()) @db.Timestamptz
+
+  user       User       @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collection_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, collection_id])
+  @@index([user_id, created_at(sort: Desc)])
+  @@map("saved_collections")
+}
+
+model UserVendorAction {
+  id          String                   @id @default(uuid(7)) @db.Uuid
+  user_id     String                   @db.Uuid
+  vendor_id   String                   @db.Uuid
+  action_type user_vendor_action_type
+  created_at  DateTime                 @default(now()) @db.Timestamptz
+
+  user   User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  vendor Vendor @relation(fields: [vendor_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, vendor_id, action_type])
+  @@index([vendor_id, action_type])
+  @@index([user_id, action_type, created_at(sort: Desc)])
+  @@map("user_vendor_actions")
+}
+
+// ----------------------------- Trust & Moderation -----------------------------
+
+model VendorSubmission {
+  id                      String                   @id @default(uuid(7)) @db.Uuid
+  submitted_by            String                   @db.Uuid
+  name                    String                   @db.VarChar(120)
+  vendor_type             vendor_type
+  address                 String?                  @db.VarChar(300)
+  neighborhood            String?                  @db.VarChar(60)
+  latitude                Decimal?                 @db.Decimal(10, 7)
+  longitude               Decimal?                 @db.Decimal(10, 7)
+  phone                   String?                  @db.VarChar(20)
+  website                 String?                  @db.VarChar(200)
+  instagram_handle        String?                  @db.VarChar(40)
+  note                    String?                  @db.Text
+  suggested_tags          String[]                 @default([])
+  user_has_experience     Boolean                  @default(false)
+  status                  vendor_submission_status @default(pending)
+  created_vendor_id       String?                  @db.Uuid
+  duplicate_of_vendor_id  String?                  @db.Uuid
+  reviewed_by             String?                  @db.Uuid
+  reviewed_at             DateTime?                @db.Timestamptz
+  admin_note              String?                  @db.VarChar(300)
+  created_at              DateTime                 @default(now()) @db.Timestamptz
+  updated_at              DateTime                 @updatedAt @db.Timestamptz
+
+  submitter      User    @relation("SubmissionSubmitter", fields: [submitted_by], references: [id], onDelete: Cascade)
+  created_vendor Vendor? @relation("SubmissionCreatedVendor", fields: [created_vendor_id], references: [id])
+  duplicate_of   Vendor? @relation("SubmissionDuplicateVendor", fields: [duplicate_of_vendor_id], references: [id])
+  reviewer       User?   @relation("SubmissionReviewer", fields: [reviewed_by], references: [id])
+
+  @@index([status, created_at])
+  @@index([submitted_by])
+  @@map("vendor_submissions")
+}
+
+model Report {
+  id              String             @id @default(uuid(7)) @db.Uuid
+  reporter_id     String             @db.Uuid
+  entity_type     report_entity_type
+  entity_id       String             @db.Uuid // soft FK (polymorphic)
+  reason          report_reason
+  details         String?            @db.VarChar(500)
+  status          report_status      @default(open)
+  is_valid        Boolean?
+  resolved_by     String?            @db.Uuid
+  resolved_at     DateTime?          @db.Timestamptz
+  resolution_note String?            @db.VarChar(300)
+  created_at      DateTime           @default(now()) @db.Timestamptz
+  updated_at      DateTime           @updatedAt @db.Timestamptz
+
+  reporter User  @relation("ReportReporter", fields: [reporter_id], references: [id], onDelete: Cascade)
+  resolver User? @relation("ReportResolver", fields: [resolved_by], references: [id])
+
+  @@index([status, created_at])
+  @@index([entity_type, entity_id])
+  @@index([reporter_id])
+  @@map("reports")
+}
+
+model AdminAuditLog {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  admin_id    String   @db.Uuid
+  action      String   @db.VarChar(50)
+  entity_type String   @db.VarChar(30)
+  entity_id   String?  @db.Uuid // soft FK (polymorphic)
+  before      Json?
+  after       Json?
+  note        String?  @db.VarChar(500)
+  ip_address  String?  @db.VarChar(64)
+  created_at  DateTime @default(now()) @db.Timestamptz
+
+  admin User @relation(fields: [admin_id], references: [id], onDelete: Restrict)
+
+  @@index([admin_id, created_at(sort: Desc)])
+  @@index([entity_type, entity_id])
+  @@index([action])
+  @@index([created_at])
+  @@map("admin_audit_logs")
+}
+
+// ----------------------------- Gamification & Growth -----------------------------
+
+model Badge {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  slug            String   @unique @db.VarChar(40)
+  name_fa         String   @db.VarChar(60)
+  description     String?  @db.VarChar(200)
+  icon            String?  @db.VarChar(60)
+  condition_type  String   @db.VarChar(60)
+  condition_value Int
+  sort_order      Int      @default(0) @db.SmallInt
+  is_active       Boolean  @default(true)
+  created_at      DateTime @default(now()) @db.Timestamptz
+  updated_at      DateTime @updatedAt @db.Timestamptz
+
+  users UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  user_id    String   @db.Uuid
+  badge_id   String   @db.Uuid
+  awarded_at DateTime @default(now()) @db.Timestamptz
+  is_seen    Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamptz
+
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badge_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, badge_id])
+  @@index([user_id, awarded_at(sort: Desc)])
+  @@map("user_badges")
+}
+
+model ReputationLedger {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  user_id     String   @db.Uuid
+  source_type String   @db.VarChar(30) // review_approved/vote_received/submission_approved/report_valid/manual_adjust
+  source_id   String?  @db.Uuid // soft FK (polymorphic)
+  delta       Int
+  reason      String?  @db.VarChar(200)
+  created_by  String?  @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz
+
+  user    User  @relation("LedgerSubject", fields: [user_id], references: [id], onDelete: Cascade)
+  creator User? @relation("LedgerCreatedBy", fields: [created_by], references: [id])
+
+  @@index([user_id, created_at(sort: Desc)])
+  @@index([created_at])
+  @@index([source_type, source_id])
+  @@map("reputation_ledger")
+}
+
+model ChatbotPrompt {
+  id                       String          @id @default(uuid(7)) @db.Uuid
+  user_id                  String?         @db.Uuid
+  prompt_text              String          @db.Text
+  detected_intent          chatbot_intent?
+  suggested_collection_ids String[]        @default([]) @db.Uuid
+  session_id               String?         @db.VarChar(64)
+  created_at               DateTime        @default(now()) @db.Timestamptz
+
+  user User? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([detected_intent])
+  @@index([user_id])
+  @@index([created_at])
+  @@map("chatbot_prompts")
+}
+
+// ----------------------------- Media (polymorphic owner) -----------------------------
+
+model MediaAsset {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  owner_type  String    @db.VarChar(20) // vendor/collection/event/review/user/menu_item
+  owner_id    String?   @db.Uuid // soft FK (polymorphic)
+  url         String    @db.VarChar(500)
+  storage_key String?   @db.VarChar(300)
+  alt         String?   @db.VarChar(200)
+  width       Int?
+  height      Int?
+  mime_type   String?   @db.VarChar(50)
+  sort_order  Int       @default(0) @db.SmallInt
+  uploaded_by String?   @db.Uuid
+  created_at  DateTime  @default(now()) @db.Timestamptz
+  updated_at  DateTime  @updatedAt @db.Timestamptz
+  deleted_at  DateTime? @db.Timestamptz
+
+  uploader        User?        @relation("MediaUploader", fields: [uploaded_by], references: [id])
+  vendor_heroes   Vendor[]     @relation("VendorHero")
+  event_covers    Event[]      @relation("EventCover")
+  collection_covers Collection[] @relation("CollectionCover")
+  user_avatars    User[]       @relation("UserAvatar")
+  menu_item_media MenuItem[]   @relation("MenuItemMedia")
+
+  @@index([owner_type, owner_id, sort_order])
+  @@index([uploaded_by])
+  @@map("media_assets")
+}
+
+// ----------------------------- Helper tables -----------------------------
+
+// OTP rate-limit + verification (MVP uses DB instead of Redis; see docs/05 §8.3)
+model OtpRequest {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  phone_number String    @db.VarChar(15)
+  code         String    @db.VarChar(8) // dev: plain; prod: hash
+  attempts     Int       @default(0)
+  consumed_at  DateTime? @db.Timestamptz
+  expires_at   DateTime  @db.Timestamptz
+  ip_address   String?   @db.VarChar(64)
+  created_at   DateTime  @default(now()) @db.Timestamptz
+
+  @@index([phone_number, created_at(sort: Desc)])
+  @@map("otp_requests")
+}
+
+// MVP analytics sink (no PII). Docs prefer PostHog; DB table for self-contained MVP.
+model AnalyticsEvent {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  event_name    String   @db.VarChar(60)
+  user_id       String?  @db.Uuid
+  anonymous_id  String?  @db.VarChar(64)
+  properties    Json?
+  created_at    DateTime @default(now()) @db.Timestamptz
+
+  user User? @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([event_name, created_at])
+  @@index([user_id])
+  @@index([created_at])
+  @@map("analytics_events")
+}

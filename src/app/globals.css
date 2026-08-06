@@ -1,0 +1,88 @@
+/* Vazirmatn (Persian). Loaded from CDN; falls back to system fonts if unavailable (offline-safe). */
+@import url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Brand tokens (mirror of public/brand/brand-colors.json) */
+:root {
+  --brand: #f2620e;
+  --brand-hover: #d94f06;
+  --brand-soft: #fff0e7;
+  --accent: #c86a4a;
+  --canvas: #fff5ec;
+  --surface: #ffffff;
+  --surface-warm: #fff9f2;
+  --border: #e8d8c2;
+  --text-primary: #1f1f1f;
+  --text-secondary: #6f6258;
+}
+
+@layer base {
+  html {
+    direction: rtl;
+  }
+  body {
+    @apply bg-canvas text-ink-900 font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* Persian numerals look better with tabular spacing in stats */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, h3, h4 {
+    @apply text-ink-900 font-bold;
+    letter-spacing: 0;
+  }
+  a {
+    @apply text-brand-600;
+  }
+  ::selection {
+    background: rgba(242, 98, 14, 0.18);
+  }
+}
+
+@layer components {
+  .container-app {
+    @apply mx-auto w-full max-w-app px-4 sm:px-6;
+  }
+  /* Brand card: 24px radius, warm border + soft shadow */
+  .card {
+    @apply rounded-3xl bg-surface shadow-card border border-ink-200/70;
+  }
+  /* Brand input: 16px radius */
+  .input-base {
+    @apply w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-ink-900 placeholder:text-ink-400
+           outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:opacity-60;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm font-medium transition select-none;
+  }
+}
+
+/* Hide scrollbar for horizontal scrollers (feed rails) */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ---- Leaflet (OpenStreetMap) map — scoped overrides ---- */
+/* z-index:0 + position creates a stacking context so map panes (z 400–700) never
+   render over the sticky header (z-40) / filter bar (z-30). */
+.leaflet-container {
+  z-index: 0;
+  font-family: inherit;
+  background: #fff5ec;
+}
+/* Brand-styled popup to match cards */
+.leaflet-popup-content-wrapper {
+  border-radius: 1rem;
+  box-shadow: 0 10px 34px rgba(95, 60, 20, 0.18);
+  border: 1px solid #e8d8c2;
+}
+.leaflet-popup-content { margin: 0.75rem; }
+.leaflet-popup-tip { background: #fff; }
+.jaeiro-pin { background: transparent; border: 0; }
+/* While free-drawing the area (Divar-style lasso), markers/popups must not capture the drag. */
+.leaflet-container.jaeiro-drawing .leaflet-marker-pane,
+.leaflet-container.jaeiro-drawing .leaflet-popup-pane { pointer-events: none; }
+.leaflet-container.jaeiro-drawing { cursor: crosshair; }
