@@ -1,11 +1,14 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { Avatar } from "@/components/ui/Avatar";
 import { buttonClasses } from "@/components/ui/Button";
 import { isAdminRole } from "@/lib/auth";
 import { Logo } from "@/components/brand/Logo";
+import { SearchBar } from "./SearchBar";
 
 const navLinks = [
+  { href: "/vendors", label: "کشف جاها" },
   { href: "/map", label: "نقشه" },
   { href: "/events", label: "ایونت‌ها" },
   { href: "/collections", label: "کالکشن‌ها" },
@@ -31,7 +34,16 @@ export async function Header() {
           </nav>
         </div>
 
+        {/* Suspense: SearchBar reads useSearchParams, which opts its subtree out of
+            static rendering unless it is wrapped. */}
+        <Suspense fallback={<div className="hidden max-w-xs flex-1 lg:block" />}>
+          <SearchBar className="hidden max-w-xs flex-1 lg:block" />
+        </Suspense>
+
         <div className="flex items-center gap-2">
+          <Link href="/vendors" aria-label="جستجو" className="rounded-lg px-2 py-2 text-lg hover:bg-ink-100 lg:hidden">
+            🔍
+          </Link>
           <Link href="/add-vendor" className={buttonClasses("outline", "sm", "hidden sm:inline-flex")}>
             + افزودن جا
           </Link>

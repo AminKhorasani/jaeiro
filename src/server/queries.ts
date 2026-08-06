@@ -42,7 +42,19 @@ export function buildVendorWhere(f: VendorFilters): Prisma.VendorWhereInput {
   if (f.type) where.vendor_type = f.type as Prisma.VendorWhereInput["vendor_type"];
   if (f.neighborhood) where.neighborhood = f.neighborhood;
   if (f.tag) where.tags = { some: { tag: { slug: f.tag } } };
-  if (f.q) where.OR = [{ name: { contains: f.q, mode: "insensitive" } }, { description: { contains: f.q, mode: "insensitive" } }];
+  if (f.q) {
+    // MVP search: ILIKE across the fields a person would actually type — name,
+    // description, neighborhood, address, and tag names. Persian FTS (tsvector + GIN)
+    // is the planned upgrade; see MIGRATION_NOTES.md §6.
+    const q = f.q.trim();
+    where.OR = [
+      { name: { contains: q, mode: "insensitive" } },
+      { description: { contains: q, mode: "insensitive" } },
+      { neighborhood: { contains: q, mode: "insensitive" } },
+      { address: { contains: q, mode: "insensitive" } },
+      { tags: { some: { tag: { name_fa: { contains: q, mode: "insensitive" } } } } },
+    ];
+  }
   if (f.hasActiveEvent) where.events = { some: { status: "active", end_time: { gte: new Date() } } };
   return where;
 }
@@ -84,6 +96,32 @@ export async function getMapVendors(f: VendorFilters) {
     reviews_count: v.reviews_count,
     image: v.hero_media?.url ?? null,
   }));
+}
+
+/**
+ * Filter options for the browse page, derived from real data rather than a hardcoded
+ * list, so a newly-approved vendor in a new neighborhood becomes filterable immediately.
+ */
+export async function getFilterFacets() {
+  const [neighborhoodRows, tags] = await Promise.all([
+    prisma.vendor.findMany({
+      where: { status: "active", deleted_at: null, neighborhood: { not: null } },
+      select: { neighborhood: true },
+      distinct: ["neighborhood"],
+      orderBy: { neighborhood: "asc" },
+    }),
+    prisma.tag.findMany({
+      where: { is_active: true, category: { in: ["cuisine", "occasion", "vibe"] } },
+      select: { slug: true, name_fa: true, category: true },
+      orderBy: { usage_count: "desc" },
+      take: 24,
+    }),
+  ]);
+
+  return {
+    neighborhoods: neighborhoodRows.map((r) => r.neighborhood).filter((n): n is string => Boolean(n)),
+    tags,
+  };
 }
 
 export async function getVendorBySlug(slug: string) {
