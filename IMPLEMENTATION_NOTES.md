@@ -22,7 +22,7 @@ The schema implements all 25 canonical tables + `otp_requests` + `analytics_even
 
 | Doc spec | MVP implementation | Why |
 |---|---|---|
-| `geography(Point,4326)` + PostGIS | `latitude`/`longitude` as `Decimal(10,7)` | Prisma has no native PostGIS support (needs `Unsupported()` + raw SQL for every geo query). lat/lng columns are "PostGIS-ready" — migrating to `geography` later is additive. Map filtering uses a Tehran bounding box client-side for the MVP. |
+| `geography(Point,4326)` + PostGIS | `latitude`/`longitude` as `Decimal(10,7)` | Prisma has no native PostGIS support (needs `Unsupported()` + raw SQL for every geo query). lat/lng columns are "PostGIS-ready" — migrating to `geography` later is additive. Map area filtering is a client-side point-in-polygon test over our own pins (§7); PostGIS arrives with radius search. |
 | `TEXT + CHECK` for enums | **native Prisma/Postgres enums** | Type-safety end-to-end with zero hand-written guards; values match the canon exactly. Trade-off: adding a value needs a migration (acceptable for MVP). |
 | `search_vector tsvector` (generated) + GIN | omitted; search via `contains`/`ILIKE` | Tehran-scale data is small; FTS is a Phase-2 upgrade. Column can be added without data migration. |
 | `embedding vector(1536)` (pgvector) | omitted (reserved in docs for Phase 2) | pgvector not installed in MVP, per the doc itself ("NULL in MVP"). Text/tags/experience_type are stored structured so embeddings can be generated later with no migration. |
@@ -55,6 +55,19 @@ Canonical formula, clamped at 0:
 - `recalcUserFromSources` / `recalcAll` rebuild counters from source tables; `recomputeRanks` assigns `reputation_rank`; `evaluateBadges` awards the 8 seeded badges by `condition_type`.
 - **Verified live:** approving a pending review moved the author from 54 → 64 (+10) with ledger + audit rows.
 
+## 4b. Review integrity (added 2026-08)
+
+- **One active review per (user, vendor)** — `docs/12` Q-2. "Active" = `pending | approved | flagged`; `rejected`/`deleted` free the slot. Enforced twice: `findActiveReview()` in the service returns a friendly 409 `REVIEW_EXISTS` with the existing review's id, and a **partial unique index** (`reviews_one_active_per_user_vendor`) makes it true under races. Prisma cannot model partial indexes — see [`MIGRATION_NOTES.md`](./MIGRATION_NOTES.md) §5 for the `migrate dev` trap.
+- **Editing** — `PATCH /api/v1/reviews/[id]`, author only. A *meaningful* change (rating, text, or experience type) to an `approved` review returns it to `pending` **and revokes the +10 plus its ledger row**, so a review cannot be approved and then rewritten while keeping the reputation. Cosmetic edits (sub-ratings, tags) stay approved. `/vendors/[slug]/review` doubles as the edit form.
+- **Shared side effects** — `src/server/reviews.ts` holds `revokeApprovedReview()` and `recomputeVendorAggregates()`, used by both the edit path and admin moderation so the two cannot drift.
+- **Bug fixed in the same pass:** flagging or deleting an approved review previously left the +10 in place and kept it counting toward the vendor's `avg_rating`; and the `delete` action silently behaved like `flag`. Both corrected.
+
+## 4c. Rate limiting (added 2026-08)
+
+`src/lib/rate-limit.ts` — rolling windows enforced by counting rows in the table being written to. Exact, restart-safe, no Redis, one indexed `COUNT` per call. Policy lives in a single `LIMITS` object: reviews 15/day, reports 20/day, votes 120/hour, chatbot prompts 30/day, plus the OTP limits in §3.
+
+Caveat, stated plainly: anonymous chatbot prompts are scoped by a client-supplied `session_id`, which is spoofable. It stops an honest browser from looping; stopping a determined attacker needs edge rate limiting, which is a deployment concern.
+
 ## 5. Moderation-first (enforced)
 
 - `reviews.status` and `vendor_submissions.status` default to `pending`. Public reads filter to `approved`/`active` only.
@@ -81,9 +94,17 @@ Canonical formula, clamped at 0:
 
 **Provider abstraction:** everything tile-related lives in `src/components/map/provider.ts`. Adding Neshan/Map.ir later means appending one entry to `MAP_STYLES` (reading its key from env in the `url`); `MapView`/`LeafletMap` consume only this module's exports and need no changes.
 
-## 8. Images
+## 8. Images & fonts
 
-Hero/cover images use `media_assets` (per schema) + a placeholder image service (`picsum.photos`) in the seed. `next.config.mjs` sets `images.unoptimized` so no remote-domain config or network optimization is needed.
+> Updated 2026-08 — both were served from foreign hosts that are unreliable on Iranian networks, i.e. for our actual users.
+
+- Hero/cover images use `media_assets` (per schema). The seed now points at **local brand SVG placeholders** under `/public/placeholders/` (~800 bytes each, one per vendor type plus collection/event) instead of `picsum.photos`.
+- `images.unoptimized` is still set, so no image optimization pipeline or remote-domain allowlist is used. The previous `remotePatterns: [{ hostname: "**" }]` was dead config under that setting **and** would have become an open image proxy the moment optimization was enabled — removed. Reinstate it as an explicit allowlist if optimization is ever turned on.
+- **Vazirmatn is self-hosted**: one 111 KB variable file (weights 100–900) at `/public/fonts/vazirmatn-variable.woff2`, declared with `@font-face` + `font-display: swap` and preloaded from `layout.tsx`. This replaced a jsDelivr `@import` that would silently drop the whole UI to Tahoma whenever the CDN was unreachable. License: SIL OFL 1.1.
+
+## 8b. Discovery (added 2026-08)
+
+`/vendors` is the browse surface: free-text search (name, description, neighborhood, address, tag names via `ILIKE`), facet filters (type, tag, neighborhood, active event), four sort orders, and pagination at 24/page. All state lives in the URL, so results are shareable and back-button friendly, and filtering happens server-side. Facets come from `getFilterFacets()` — real data, not a hardcoded list. The header carries a search box (desktop) and a search link (mobile).
 
 ## 9. Build/tooling notes (environment-specific)
 
@@ -100,7 +121,13 @@ Hero/cover images use `media_assets` (per schema) + a placeholder image service 
 - ~~OTP stored in plaintext~~ → keyed HMAC hash (§3).
 - ~~Auth environment fails open~~ → required/validated in production (§3).
 - ~~No migration history~~ → baselined `prisma migrate` history ([`MIGRATION_NOTES.md`](./MIGRATION_NOTES.md)).
-- No image **upload** UI; admin sets image URLs directly (ArvanCloud presigned-upload is the Phase-2 path per docs/06). Seed images point at `picsum.photos`, which will not load reliably for Iranian users — real launch content needs domestically-hosted images.
+- ~~No search / no vendor browse page~~ → `/vendors` with search, facets, sort, pagination (§8b).
+- ~~No profile edit UI~~ → `/profile/edit`.
+- ~~No review edit; duplicate reviews farm reputation~~ → one active review per vendor + edit flow (§4b).
+- ~~Google map tiles~~ → keyless OpenStreetMap/Carto only (§7).
+- ~~Font and images from foreign CDNs~~ → self-hosted font + local placeholders (§8).
+- ~~No rate limits on writes~~ → reviews/reports/votes/chatbot prompts limited (§4c).
+- No image **upload** UI; admin sets image URLs directly (ArvanCloud presigned-upload is the Phase-2 path per docs/06). Seed images are local SVG placeholders; real launch content still needs hosted photos.
 - Search is `ILIKE`, not Persian FTS; no Redis/BullMQ background jobs (counter reconciliation, weekly rank cron) — done inline/on-demand for MVP.
 - Analytics events persist to a local `analytics_events` table (no PII) and nothing reads them yet; docs prefer PostHog — swap the sink in `src/lib/analytics.ts`.
 - **No automated tests.** ESLint is not installed either, so `npm run lint` is unavailable; the check suite is `tsc --noEmit` + `prisma validate`. Adding Vitest (reputation/moderation/OTP invariants) and Playwright (signup → review → moderation happy path) is the top engineering-hygiene gap.

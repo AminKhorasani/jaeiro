@@ -5,6 +5,45 @@
 **Method:** full read of `docs/00`–`docs/12`, `README.md`, `IMPLEMENTATION_PLAN.md`, `IMPLEMENTATION_NOTES.md`, `BRAND_IMPLEMENTATION_NOTES.md`, and a file-by-file inspection of `prisma/`, `src/`, `public/`, and all config.
 **Verification performed:** `npx tsc --noEmit` → **clean, 0 errors**. Runtime not exercised (Docker daemon is not running on this machine, so Postgres is down).
 
+---
+
+## 🟢 Status update — stabilization pass completed 2026-08-07
+
+The audit below was written **before** the Tier 0 + Tier 1 pass. Everything struck through has since been delivered, committed, and pushed to `git@github.com:AminKhorasani/jaeiro.git` (`main`). The original findings are kept for traceability.
+
+### Resolved
+
+| Original finding | Severity | Outcome |
+|---|---|---|
+| **No version control** | 🔴 Critical | ✅ Repo initialized, complete `.gitignore`, 11 commits pushed to GitHub. |
+| **No DB migrations** | 🔴 Critical | ✅ Baselined `prisma migrate` history; `setup` uses `migrate deploy`. [`MIGRATION_NOTES.md`](./MIGRATION_NOTES.md). |
+| **Auth defaults fail open** | 🔴 Critical | ✅ `AUTH_SECRET` required/validated in production; OTP mock **hard-disabled** there; `SMS_PROVIDER=mock` rejected. |
+| **OTP stored in plaintext** | 🔴 Critical | ✅ Keyed HMAC-SHA256, CSPRNG codes, constant-time compare, code burned at max attempts, mock bypass removed. |
+| **No real SMS provider** | 🔴 Blocker | ✅ Kavenegar implementation behind a `SmsProvider` seam. *Still needs a live account + approved template.* |
+| **Google map tiles** | 🟠 High | ✅ Removed; default is OpenStreetMap, with three keyless Carto alternatives. |
+| **Font via foreign CDN** | 🟠 High | ✅ Vazirmatn self-hosted (111 KB variable file) + preload. |
+| **Foreign placeholder images + `hostname: "**"`** | 🟠 High | ✅ Local brand SVG placeholders; dead wildcard removed. |
+| **Duplicate reviews farm reputation** | 🟠 High | ✅ One active review per (user, vendor), enforced in service **and** a partial unique index. |
+| **No rate limits on writes** | 🟠 Medium | ✅ Reviews, reports, votes, chatbot prompts all limited; OTP limits extended (per-day, per-IP). |
+| **No search / no `/vendors` browse page** | 🔴 High | ✅ Full browse page with search, facets, sort, pagination + header search. |
+| **No profile edit UI** | 🟠 Medium | ✅ `/profile/edit`; `bio` is now reachable for the first time. |
+| **No review edit** | 🟠 Medium | ✅ Author-only edit; meaningful changes re-enter moderation and revoke the +10. |
+| **Docs contradict code** | — | ✅ `docs/00`, `06`, `08`, `12` amended with ratified deviations. |
+| *(found during the pass)* **Flag/delete left reputation intact** | 🟠 High | ✅ Fixed — any exit from `approved` now revokes correctly. |
+
+### Still open
+
+| Item | Severity | Note |
+|---|---|---|
+| **Zero automated tests; ESLint not installed** | 🟠 High | Check suite is `tsc --noEmit` + `prisma validate`. Top remaining hygiene gap. |
+| No session revocation / refresh tokens (D-12) | 🟠 Medium | A ban does not invalidate an outstanding 7-day session cookie. |
+| No CI, Dockerfile, health check, error tracking, security headers | 🟡 Medium | Nothing runs the checks automatically yet. |
+| `force-dynamic` everywhere; no sitemap/ISR | 🟡 Medium | SEO is a stated requirement. |
+| Thin content (23 vendors vs 150–200 target) | 🟡 Medium | Product/ops task; the real gate on launch date. |
+| No image upload; no a11y pass; no admin SLA/bulk/audit-viewer | 🟡 Low-Med | Unchanged from the original audit. |
+
+---
+
 > **Headline:** this is *not* an empty repo or a prototype. It is a coherent, largely feature-complete MVP — 144 source files, ~11k lines of TypeScript, 28 DB tables, 22 user-facing routes, 10 admin modules, 33 API routes — built directly from the docs. The remaining work is **hardening, a few real MVP gaps (search/browse, review edit, moderation depth), and productionization** — not rebuilding.
 
 ---
