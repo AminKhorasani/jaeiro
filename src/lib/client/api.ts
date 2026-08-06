@@ -1,5 +1,8 @@
 "use client";
 
+/** Error thrown by the API client, carrying the server's error envelope fields. */
+export type ApiClientError = Error & { code?: string; status?: number; details?: unknown };
+
 /** Client-side fetch wrapper for /api/v1. Returns `data` or throws an Error with the API message. */
 export async function apiFetch<T = unknown>(
   path: string,
@@ -23,12 +26,15 @@ export async function apiFetch<T = unknown>(
     /* empty body */
   }
 
-  const body = payload as { ok?: boolean; data?: T; error?: { message?: string; code?: string } } | null;
+  const body = payload as
+    | { ok?: boolean; data?: T; error?: { message?: string; code?: string; details?: unknown } }
+    | null;
   if (!res.ok || !body || body.ok === false) {
     const message = body?.error?.message || "خطایی رخ داد. دوباره تلاش کن.";
-    const err = new Error(message) as Error & { code?: string; status?: number };
+    const err = new Error(message) as ApiClientError;
     err.code = body?.error?.code;
     err.status = res.status;
+    err.details = body?.error?.details;
     throw err;
   }
   return body.data as T;

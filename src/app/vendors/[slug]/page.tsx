@@ -11,6 +11,7 @@ import { VendorActions } from "@/components/actions/VendorActions";
 import { ShareButton } from "@/components/actions/ShareButton";
 import { ReportButton } from "@/components/actions/ReportButton";
 import { getVendorBySlug } from "@/server/queries";
+import { findActiveReview } from "@/server/reviews";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { vendorTypeLabels, vendorTypeEmoji, priceRangeLabels, vendorStatusLabels } from "@/lib/labels";
@@ -80,6 +81,10 @@ export default async function VendorPage({ params }: { params: Promise<{ slug: s
   const isClosed = vendor.status === "closed";
   const tags = vendor.tags.map((vt) => vt.tag).filter(Boolean);
   const reviewSlug = `/vendors/${vendor.slug}/review`;
+  // A user has at most one active review per vendor, so the CTA becomes "edit" once
+  // they have written one — the review page itself doubles as the edit form.
+  const myReview = user ? await findActiveReview(user.id, vendor.id) : null;
+  const reviewCtaLabel = myReview ? "✏️ ویرایش تجربه‌ی من" : "✍️ ثبت تجربه";
 
   // JSON-LD: pick a schema.org type from the vendor type.
   const ldType = vendor.vendor_type === "cafe" ? "CafeOrCoffeeShop" : "Restaurant";
@@ -173,7 +178,7 @@ export default async function VendorPage({ params }: { params: Promise<{ slug: s
             <ShareButton title={vendor.name} />
             <ReportButton entityType="vendor" entityId={vendor.id} />
             <Link href={reviewSlug} className={buttonClasses("primary", "md", "ms-auto")}>
-              ✍️ ثبت تجربه
+              {reviewCtaLabel}
             </Link>
           </div>
         </section>
@@ -269,7 +274,7 @@ export default async function VendorPage({ params }: { params: Promise<{ slug: s
                   تجربه‌ها {vendor.reviews_count > 0 && <span className="text-ink-400">({toFaDigits(vendor.reviews_count)})</span>}
                 </h2>
                 <Link href={reviewSlug} className="shrink-0 text-sm font-semibold text-brand-600 hover:text-brand-700">
-                  ثبت تجربه ←
+                  {myReview ? "ویرایش تجربه‌ی من ←" : "ثبت تجربه ←"}
                 </Link>
               </div>
               {reviews.length === 0 ? (
