@@ -47,6 +47,14 @@ export const createReviewSchema = z.object({
   visited_at: z.string().optional().nullable(),
 });
 
+/**
+ * Editing your own review. Every field optional (partial update), but `vendor_id`
+ * is deliberately absent — a review cannot be moved to a different vendor.
+ */
+export const updateReviewSchema = createReviewSchema.omit({ vendor_id: true, tag_ids: true }).partial().extend({
+  tag_ids: z.array(z.string().uuid()).max(15).optional(),
+});
+
 // ---- Vote ----
 export const voteSchema = z.object({ vote_type: z.enum(["helpful", "not_helpful"]) });
 

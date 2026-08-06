@@ -1,28 +1,12 @@
 import { NextRequest } from "next/server";
-import { Prisma } from "@prisma/client";
 import { handle, ok, Errors } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { reviewModerationSchema } from "@/lib/validation";
 import { audit } from "@/lib/audit";
-import { appendLedger, revokeLedger, recomputeUserScore, evaluateBadges, REP } from "@/lib/reputation";
+import { appendLedger, recomputeUserScore, evaluateBadges, REP } from "@/lib/reputation";
+import { recomputeVendorAggregates, revokeApprovedReview } from "@/server/reviews";
 import { track } from "@/lib/analytics";
-
-/** Recompute a vendor's avg_rating + reviews_count from its approved (non-deleted) reviews. */
-async function recomputeVendorAggregates(tx: Prisma.TransactionClient, vendorId: string) {
-  const agg = await tx.review.aggregate({
-    where: { vendor_id: vendorId, status: "approved", deleted_at: null },
-    _avg: { rating: true },
-    _count: { _all: true },
-  });
-  await tx.vendor.update({
-    where: { id: vendorId },
-    data: {
-      avg_rating: new Prisma.Decimal((agg._avg.rating ?? 0).toFixed(2)),
-      reviews_count: agg._count._all,
-    },
-  });
-}
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
@@ -78,27 +62,29 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           },
         });
         if (wasApproved) {
-          await tx.user.update({
-            where: { id: review.user_id },
-            data: { approved_reviews_count: { decrement: 1 } },
-          });
-          await revokeLedger(tx, {
-            userId: review.user_id,
-            sourceType: "review_approved",
-            sourceId: review.id,
-          });
-          await recomputeUserScore(tx, review.user_id);
-          await recomputeVendorAggregates(tx, review.vendor_id);
+          await revokeApprovedReview(tx, review);
           badgeUser = review.user_id;
         }
         return r;
       }
 
-      // flag
+      // flag / delete — both remove the review from public view, so an approved
+      // review must give back its reputation and stop counting toward the vendor's
+      // rating. Previously these branches left the +10 in place.
+      const isDelete = body.action === "delete";
       const r = await tx.review.update({
         where: { id },
-        data: { status: "flagged", moderated_by: admin.id, moderated_at: new Date() },
+        data: {
+          status: isDelete ? "deleted" : "flagged",
+          ...(isDelete ? { deleted_at: new Date() } : {}),
+          moderated_by: admin.id,
+          moderated_at: new Date(),
+        },
       });
+      if (wasApproved) {
+        await revokeApprovedReview(tx, review);
+        badgeUser = review.user_id;
+      }
       return r;
     });
 

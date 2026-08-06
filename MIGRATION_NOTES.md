@@ -17,6 +17,8 @@ The project now uses **`prisma migrate`** with a committed migration history und
 | Migration | Date | Contents |
 |---|---|---|
 | `00000000000000_init` | 2026-08 | **Baseline.** The complete MVP schema as it existed when version control was introduced: 28 tables, 17 native enums, all indexes, unique constraints, and foreign keys. |
+| `20260807000000_otp_code_hash` | 2026-08 | Replaces `otp_requests.code` (plaintext) with `code_hash`. Existing rows are deleted — OTP codes live 120s, so nothing of value is lost, and plaintext cannot be converted to a keyed hash without reading it. |
+| `20260807000001_unique_active_review` | 2026-08 | Partial unique index enforcing **one active review per (user, vendor)**. Soft-deletes pre-existing duplicates (keeping the newest) before creating the index. See §5 — this one needs care. |
 
 ### About the baseline
 
@@ -88,7 +90,37 @@ npm run db:migrate:status
 
 ---
 
-## 5. Known future migrations (planned, not yet written)
+## 5. ⚠️ Hand-written SQL that Prisma cannot model
+
+`prisma/schema.prisma` is **not** a complete description of the database. One object exists only in migration SQL:
+
+### `reviews_one_active_per_user_vendor` — partial unique index
+
+```sql
+CREATE UNIQUE INDEX "reviews_one_active_per_user_vendor"
+  ON "reviews" ("user_id", "vendor_id")
+  WHERE deleted_at IS NULL AND status IN ('pending', 'approved', 'flagged');
+```
+
+It enforces "one active review per user per vendor" (`docs/12` Q-2) at the database level. A plain `@@unique([user_id, vendor_id])` would be wrong — it would also block a user from writing a new review after theirs was rejected.
+
+**Prisma does not support partial indexes.** The practical consequence:
+
+> When you run `prisma migrate dev`, Prisma diffs `schema.prisma` against the migration history. Because this index is not declared in the schema, **Prisma will add a `DROP INDEX "reviews_one_active_per_user_vendor"` statement to the migration it generates.**
+>
+> **Delete that statement before committing.** If it ships, the duplicate-review reputation-farming hole silently reopens.
+
+This is exactly why §3 says to review generated SQL before committing it. The application layer (`src/server/reviews.ts` → `findActiveReview`) checks the same rule first and returns a friendly "edit your existing review" response; the index is the backstop for races.
+
+To verify the index is present:
+
+```bash
+docker exec jaeiro-db psql -U jaeiro -d jaeiro -c "\d reviews" | grep active_per_user
+```
+
+---
+
+## 6. Known future migrations (planned, not yet written)
 
 These are anticipated by `docs/05` and `IMPLEMENTATION_NOTES.md`. All are additive and safe:
 

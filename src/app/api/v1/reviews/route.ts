@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
-import { handle, ok, Errors } from "@/lib/api";
+import { ApiError, handle, ok, Errors, parsePagination } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createReviewSchema } from "@/lib/validation";
 import { toPublicUser } from "@/lib/serializers";
+import { findActiveReview } from "@/server/reviews";
 import { track } from "@/lib/analytics";
 
 export async function POST(req: NextRequest) {
@@ -16,6 +17,20 @@ export async function POST(req: NextRequest) {
       select: { id: true },
     });
     if (!vendor) throw Errors.notFound("این جا پیدا نشد.");
+
+    // One active review per (user, vendor) — docs/12 Q-2. Without this, a user could
+    // post the same review repeatedly and farm +10 reputation on each approval.
+    // `rejected` / `deleted` reviews free the slot. A partial unique index in the
+    // database backs this up if two requests race.
+    const existing = await findActiveReview(user.id, body.vendor_id);
+    if (existing) {
+      throw new ApiError(
+        "REVIEW_EXISTS",
+        "قبلاً برای این‌جا تجربه ثبت کرده‌ای. می‌تونی همون رو ویرایش کنی.",
+        409,
+        { review_id: existing.id, status: existing.status },
+      );
+    }
 
     const review = await prisma.review.create({
       data: {
@@ -48,15 +63,22 @@ export async function GET(req: NextRequest) {
   return handle(async () => {
     const vendorId = req.nextUrl.searchParams.get("vendor_id");
     if (!vendorId) throw Errors.badRequest("vendor_id الزامی است.");
+    const { page, pageSize, skip, take } = parsePagination(req.nextUrl.searchParams);
 
-    const reviews = await prisma.review.findMany({
-      where: { vendor_id: vendorId, status: "approved", deleted_at: null },
-      include: {
-        author: true,
-        tags: { include: { tag: { select: { slug: true, name_fa: true } } } },
-      },
-      orderBy: { created_at: "desc" },
-    });
+    const where = { vendor_id: vendorId, status: "approved" as const, deleted_at: null };
+    const [reviews, total] = await Promise.all([
+      prisma.review.findMany({
+        where,
+        include: {
+          author: true,
+          tags: { include: { tag: { select: { slug: true, name_fa: true } } } },
+        },
+        orderBy: { created_at: "desc" },
+        skip,
+        take,
+      }),
+      prisma.review.count({ where }),
+    ]);
 
     return ok({
       reviews: reviews.map((r) => ({
@@ -75,6 +97,6 @@ export async function GET(req: NextRequest) {
         author: toPublicUser(r.author),
         tags: r.tags.map((t) => ({ slug: t.tag.slug, name_fa: t.tag.name_fa })),
       })),
-    });
+    }, { page, pageSize, total });
   });
 }
