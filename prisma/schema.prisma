@@ -768,10 +768,12 @@ model MediaAsset {
 
 // OTP rate-limit + verification (MVP uses DB instead of Redis; see docs/05 §8.3)
 model OtpRequest {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  phone_number String    @db.VarChar(15)
-  code         String    @db.VarChar(8) // dev: plain; prod: hash
-  attempts     Int       @default(0)
+  id           String @id @default(uuid(7)) @db.Uuid
+  phone_number String @db.VarChar(15)
+  /// HMAC-SHA256(phone + code) keyed with AUTH_SECRET — the code itself is never stored.
+  /// See docs/10 D-17 and src/lib/otp.ts.
+  code_hash    String @db.VarChar(64)
+  attempts     Int    @default(0)
   consumed_at  DateTime? @db.Timestamptz
   expires_at   DateTime  @db.Timestamptz
   ip_address   String?   @db.VarChar(64)

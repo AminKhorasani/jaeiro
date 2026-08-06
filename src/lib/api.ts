@@ -48,6 +48,18 @@ export function handle(fn: () => Promise<NextResponse>): Promise<NextResponse> {
   });
 }
 
+/**
+ * Best-effort client IP for rate limiting.
+ * `x-forwarded-for` is a comma-separated chain; the first entry is the original client.
+ * Truncated to fit the 64-char column and to bound header-stuffing abuse.
+ */
+export function clientIp(req: { headers: Headers }): string | null {
+  const raw = req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip");
+  if (!raw) return null;
+  const first = raw.split(",")[0]?.trim();
+  return first ? first.slice(0, 64) : null;
+}
+
 /** Parse `?page=&pageSize=` with sane bounds. */
 export function parsePagination(searchParams: URLSearchParams, defaultSize = 20, maxSize = 50) {
   const page = Math.max(1, Number(searchParams.get("page") || 1) || 1);
