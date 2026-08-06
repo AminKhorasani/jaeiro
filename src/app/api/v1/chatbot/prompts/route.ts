@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { handle, ok } from "@/lib/api";
+import { enforceLimit, hoursAgo, LIMITS } from "@/lib/rate-limit";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { chatbotPromptSchema } from "@/lib/validation";
@@ -10,6 +11,21 @@ export async function POST(req: NextRequest) {
   return handle(async () => {
     const u = await getCurrentUser();
     const body = chatbotPromptSchema.parse(await req.json());
+
+    // Anonymous prompts are allowed. chatbot_prompts has no ip column, so unauthenticated
+    // callers are limited by their client-supplied session_id. That is spoofable, which is
+    // acceptable here: the endpoint only writes a waitlist row and returns public
+    // collections. It exists to keep an honest browser from looping, not to stop a
+    // determined attacker — that needs edge rate limiting (see IMPLEMENTATION_NOTES).
+    const limitScope = u ? { user_id: u.id } : body.session_id ? { session_id: body.session_id } : null;
+    if (limitScope) {
+      await enforceLimit({
+        count: () =>
+          prisma.chatbotPrompt.count({ where: { created_at: { gte: hoursAgo(24) }, ...limitScope } }),
+        max: LIMITS.chatbotPromptsPerDay,
+        message: "امروز سوال‌های زیادی پرسیدی. فردا دوباره امتحان کن.",
+      });
+    }
 
     const intent = detectIntent(body.prompt_text);
     const slugs = intentToCollectionSlugs(intent);

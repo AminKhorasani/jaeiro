@@ -5,12 +5,20 @@ import { prisma } from "@/lib/prisma";
 import { voteSchema } from "@/lib/validation";
 import { recomputeUserScore, evaluateBadges } from "@/lib/reputation";
 import { track } from "@/lib/analytics";
+import { enforceLimit, hoursAgo, LIMITS } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {
     const user = await requireUser();
     const { id } = await params;
     const { vote_type } = voteSchema.parse(await req.json());
+
+    await enforceLimit({
+      count: () =>
+        prisma.reviewVote.count({ where: { user_id: user.id, created_at: { gte: hoursAgo(1) } } }),
+      max: LIMITS.votesPerHour,
+      message: "تعداد رأی‌هات در این ساعت زیاد شده. کمی بعد دوباره امتحان کن.",
+    });
 
     const review = await prisma.review.findUnique({
       where: { id },

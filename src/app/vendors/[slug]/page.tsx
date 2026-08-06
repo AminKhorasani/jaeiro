@@ -41,8 +41,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function VendorPage({ params }: { params: Promise<{ slug: string }> }) {
+/** Reviews rendered before the "show all" link appears. */
+const REVIEWS_PAGE_SIZE = 20;
+
+export default async function VendorPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { slug } = await params;
+  const showAllReviews = (await searchParams).reviews === "all";
   const vendor = await getVendorBySlug(slug);
   if (!vendor || vendor.deleted_at) notFound();
 
@@ -60,6 +70,9 @@ export default async function VendorPage({ params }: { params: Promise<{ slug: s
         votes: user ? { where: { user_id: user.id }, select: { vote_type: true } } : false,
       },
       orderBy: [{ helpful_votes_count: "desc" }, { created_at: "desc" }],
+      // Cap the first page: a popular vendor should not ship hundreds of reviews
+      // in one server-rendered payload. `?reviews=all` loads the rest.
+      ...(showAllReviews ? {} : { take: REVIEWS_PAGE_SIZE }),
     }),
   ]);
 
@@ -309,6 +322,18 @@ export default async function VendorPage({ params }: { params: Promise<{ slug: s
                       }}
                     />
                   ))}
+
+                  {!showAllReviews && vendor.reviews_count > REVIEWS_PAGE_SIZE && (
+                    <div className="pt-2 text-center">
+                      <Link
+                        href={`/vendors/${vendor.slug}?reviews=all`}
+                        className={buttonClasses("outline", "md")}
+                        scroll={false}
+                      >
+                        نمایش همه‌ی {toFaDigits(vendor.reviews_count)} تجربه
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )}
             </section>

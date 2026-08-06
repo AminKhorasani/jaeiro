@@ -21,6 +21,26 @@ type ChatbotResponse = {
 
 const EXAMPLES = ["برای دیت کجا برم؟", "یه کافه دنج می‌خوام", "جای ارزون برای دورهمی", "کجا فوتبال نشون می‌دن؟"];
 
+/**
+ * Stable per-browser id for anonymous prompts. Gives the API something to rate-limit
+ * against when there is no logged-in user, and lets us group a visitor's prompts as
+ * training data later without storing anything identifying.
+ */
+function sessionId(): string {
+  const KEY = "jaeiro_chat_session";
+  try {
+    let id = window.localStorage.getItem(KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      window.localStorage.setItem(KEY, id);
+    }
+    return id;
+  } catch {
+    // Private mode / storage disabled — fall back to a per-page-load id.
+    return crypto.randomUUID();
+  }
+}
+
 export function ChatbotForm({ featured }: { featured: CollectionCardData[] }) {
   const toast = useToast();
   const [prompt, setPrompt] = React.useState("");
@@ -36,7 +56,10 @@ export function ChatbotForm({ featured }: { featured: CollectionCardData[] }) {
     }
     setBusy(true);
     try {
-      const res = await api.post<ChatbotResponse>("/chatbot/prompts", { prompt_text: text });
+      const res = await api.post<ChatbotResponse>("/chatbot/prompts", {
+        prompt_text: text,
+        session_id: sessionId(),
+      });
       setResult(res);
     } catch (err) {
       toast.show((err as Error).message, "error");

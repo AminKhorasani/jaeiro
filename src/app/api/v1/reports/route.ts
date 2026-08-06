@@ -4,11 +4,19 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { reportSchema } from "@/lib/validation";
 import { track } from "@/lib/analytics";
+import { enforceLimit, hoursAgo, LIMITS } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   return handle(async () => {
     const user = await requireUser();
     const body = reportSchema.parse(await req.json());
+
+    await enforceLimit({
+      count: () =>
+        prisma.report.count({ where: { reporter_id: user.id, created_at: { gte: hoursAgo(24) } } }),
+      max: LIMITS.reportsPerDay,
+      message: "امروز تعداد زیادی گزارش ثبت کرده‌ای. فردا دوباره امتحان کن.",
+    });
 
     // Verify the reported entity exists.
     let exists = false;

@@ -5,12 +5,20 @@ import { prisma } from "@/lib/prisma";
 import { createReviewSchema } from "@/lib/validation";
 import { toPublicUser } from "@/lib/serializers";
 import { findActiveReview } from "@/server/reviews";
+import { enforceLimit, hoursAgo, LIMITS } from "@/lib/rate-limit";
 import { track } from "@/lib/analytics";
 
 export async function POST(req: NextRequest) {
   return handle(async () => {
     const user = await requireUser();
     const body = createReviewSchema.parse(await req.json());
+
+    await enforceLimit({
+      count: () =>
+        prisma.review.count({ where: { user_id: user.id, created_at: { gte: hoursAgo(24) } } }),
+      max: LIMITS.reviewsPerDay,
+      message: "امروز تعداد زیادی تجربه ثبت کرده‌ای. فردا دوباره سر بزن.",
+    });
 
     const vendor = await prisma.vendor.findFirst({
       where: { id: body.vendor_id, deleted_at: null },
