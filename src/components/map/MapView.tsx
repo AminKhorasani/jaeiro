@@ -10,7 +10,7 @@ export type { MapPin } from "./types";
 
 /**
  * Public map component (stable contract: `pins: MapPin[]`).
- * Adds: user-selectable base style (Google / OSM / Carto), drag-to-draw area filter,
+ * Adds: user-selectable base style (OpenStreetMap / Carto), drag-to-draw area filter,
  * and fullscreen mode. Renders React Leaflet; the actual map is client-only (ssr:false)
  * because Leaflet needs `window`. Tile styles are isolated in ./provider.ts.
  */

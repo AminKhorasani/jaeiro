@@ -1,26 +1,24 @@
 /**
  * Map tile providers / styles — ISOLATED ON PURPOSE.
  *
- * The map renders raster tiles through Leaflet. The user can switch between
- * several base styles (Google + OpenStreetMap + Carto). None require an API key:
- *  - Google styles use Google's standard raster tile endpoint (mt{0-3}.google.com/vt).
- *  - OSM / Carto use their public tile servers.
+ * MVP policy (approved):
+ *  - Free, keyless raster tiles only. No Google Maps, no paid map API.
+ *  - No geocoding, no reverse geocoding, no routing service.
+ *  - Vendor coordinates come solely from our own database (lat/lng).
+ *  - Directions open an external navigation URL built from lat/lng — no routing API call.
  *
- * No geocoding, no reverse geocoding, no routing, no external map APIs are used.
- * Vendor data comes solely from our own DB (lat/lng). Directions open an external
- * Google Maps URL (see directionsUrl).
+ * Google tile styles were removed: they contradict the keyless/no-Google decision,
+ * the mt{s}.google.com raster endpoint is undocumented and outside Google's terms for
+ * third-party use, and it is unreliable on Iranian networks.
  *
- * To add Map.ir / Neshan / a paid (keyed) provider later, just push another entry
- * into MAP_STYLES (read a key from env in its `url`). Nothing else needs to change.
- *
- * ⚠️ Production note: the Google `mt{s}.google.com/vt` tile endpoint is the standard
- * raster endpoint and needs no key, but for a licensed/SLA-backed setup use the
- * official Google Maps Platform (keyed) or a paid provider (MapTiler/Stadia/…).
+ * To add Neshan / Map.ir (or any keyed provider) later, push another entry into
+ * MAP_STYLES reading its key from env in the `url`. Nothing else needs to change —
+ * MapView/LeafletMap only consume this module's exports.
  */
 export type MapStyle = {
   id: string;
   label: string; // Persian label shown in the switcher
-  group: "google" | "osm" | "carto";
+  group: "osm" | "carto";
   url: string;
   attribution: string;
   maxZoom: number;
@@ -29,44 +27,8 @@ export type MapStyle = {
 
 export const MAP_STYLES: MapStyle[] = [
   {
-    id: "google-roadmap",
-    label: "گوگل — استاندارد",
-    group: "google",
-    url: "https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=fa",
-    subdomains: ["0", "1", "2", "3"],
-    attribution: "&copy; Google",
-    maxZoom: 20,
-  },
-  {
-    id: "google-satellite",
-    label: "گوگل — ماهواره",
-    group: "google",
-    url: "https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
-    subdomains: ["0", "1", "2", "3"],
-    attribution: "&copy; Google",
-    maxZoom: 20,
-  },
-  {
-    id: "google-hybrid",
-    label: "گوگل — ترکیبی",
-    group: "google",
-    url: "https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=fa",
-    subdomains: ["0", "1", "2", "3"],
-    attribution: "&copy; Google",
-    maxZoom: 20,
-  },
-  {
-    id: "google-terrain",
-    label: "گوگل — توپوگرافی",
-    group: "google",
-    url: "https://mt{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}&hl=fa",
-    subdomains: ["0", "1", "2", "3"],
-    attribution: "&copy; Google",
-    maxZoom: 20,
-  },
-  {
     id: "osm",
-    label: "OpenStreetMap",
+    label: "استاندارد",
     group: "osm",
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     subdomains: ["a", "b", "c"],
@@ -75,7 +37,7 @@ export const MAP_STYLES: MapStyle[] = [
   },
   {
     id: "carto-light",
-    label: "روشن (Carto)",
+    label: "روشن",
     group: "carto",
     url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
     subdomains: ["a", "b", "c", "d"],
@@ -83,8 +45,17 @@ export const MAP_STYLES: MapStyle[] = [
     maxZoom: 20,
   },
   {
+    id: "carto-voyager",
+    label: "رنگی",
+    group: "carto",
+    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+    subdomains: ["a", "b", "c", "d"],
+    attribution: "&copy; OpenStreetMap &copy; CARTO",
+    maxZoom: 20,
+  },
+  {
     id: "carto-dark",
-    label: "تیره (Carto)",
+    label: "تیره",
     group: "carto",
     url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
     subdomains: ["a", "b", "c", "d"],
@@ -93,7 +64,7 @@ export const MAP_STYLES: MapStyle[] = [
   },
 ];
 
-export const DEFAULT_STYLE_ID = "google-roadmap";
+export const DEFAULT_STYLE_ID = "osm";
 export const MAP_STYLE_STORAGE_KEY = "jaeiro_map_style";
 
 export function getMapStyle(id: string | null | undefined): MapStyle {
@@ -104,7 +75,18 @@ export function getMapStyle(id: string | null | undefined): MapStyle {
 export const DEFAULT_CENTER: [number, number] = [35.7219, 51.3347];
 export const DEFAULT_ZOOM = 12;
 
-/** External directions link — intentionally just a Google Maps URL, no routing API. */
+/**
+ * External directions link built purely from our own lat/lng.
+ *
+ * This is a plain URL handed to the user's device — not an API call, no key, no
+ * request from our servers, and no routing service integration. Mobile browsers
+ * hand it to the installed navigation app.
+ */
 export function directionsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+}
+
+/** OpenStreetMap alternative for the same purpose (no account, no key). */
+export function osmDirectionsUrl(lat: number, lng: number): string {
+  return `https://www.openstreetmap.org/directions?to=${lat},${lng}`;
 }
