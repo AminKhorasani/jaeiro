@@ -10,7 +10,14 @@ import { PrismaClient, Prisma } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-const img = (seed: string) => `https://picsum.photos/seed/${encodeURIComponent(seed)}/800/600`;
+/**
+ * Seed images point at LOCAL brand placeholders, not a foreign placeholder service.
+ * picsum.photos will not load reliably for users in Iran, which made every seeded
+ * vendor/collection/event look broken. These SVGs are ~800 bytes each and ship with
+ * the app. Real launch content should replace them with hosted photos.
+ */
+const img = (kind: "restaurant" | "cafe" | "fast_food" | "juice_ice_cream" | "collection" | "event" | "generic") =>
+  `/placeholders/${kind}.svg`;
 const pick = <T>(arr: T[], i: number) => arr[i % arr.length];
 
 async function wipe() {
@@ -245,7 +252,7 @@ async function main() {
 
     // hero media
     const media = await prisma.mediaAsset.create({
-      data: { owner_type: "vendor", owner_id: vendor.id, url: img(v.slug), alt: v.name, uploaded_by: admin.id },
+      data: { owner_type: "vendor", owner_id: vendor.id, url: img(v.type), alt: v.name, uploaded_by: admin.id },
     });
     await prisma.vendor.update({ where: { id: vendor.id }, data: { hero_media_id: media.id } });
 
@@ -286,7 +293,7 @@ async function main() {
       },
     });
     const cover = await prisma.mediaAsset.create({
-      data: { owner_type: "collection", owner_id: col.id, url: img(c.slug), alt: c.title, uploaded_by: admin.id },
+      data: { owner_type: "collection", owner_id: col.id, url: img("collection"), alt: c.title, uploaded_by: admin.id },
     });
     await prisma.collection.update({ where: { id: col.id }, data: { cover_media_id: cover.id } });
   }
@@ -325,7 +332,7 @@ async function main() {
     });
     eventIds.push(ev.id);
     const cover = await prisma.mediaAsset.create({
-      data: { owner_type: "event", owner_id: ev.id, url: img(e.slug), alt: e.title, uploaded_by: admin.id },
+      data: { owner_type: "event", owner_id: ev.id, url: img("event"), alt: e.title, uploaded_by: admin.id },
     });
     await prisma.event.update({ where: { id: ev.id }, data: { cover_media_id: cover.id } });
   }

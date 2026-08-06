@@ -1,5 +1,21 @@
-/* Vazirmatn (Persian). Loaded from CDN; falls back to system fonts if unavailable (offline-safe). */
-@import url("https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css");
+/**
+ * Vazirmatn (Persian) — SELF-HOSTED on purpose.
+ *
+ * This was previously an @import from jsDelivr. A foreign CDN is unreliable on
+ * Iranian networks, which is exactly our target market: when it fails the whole
+ * product silently falls back to Tahoma. Serving it ourselves also removes a
+ * render-blocking third-party request and a privacy leak.
+ *
+ * One variable file (111 KB) covers every weight 100–900.
+ * License: SIL OFL 1.1 — https://github.com/rastikerdar/vazirmatn
+ */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn-variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
