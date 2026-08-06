@@ -116,7 +116,7 @@ export default async function ProfilePage() {
             {user.bio && <p className="mt-2 text-sm leading-6 text-ink-600">{user.bio}</p>}
           </div>
           <div className="flex items-center gap-2">
-            <Link href="/onboarding" className={buttonClasses("outline", "sm")}>
+            <Link href="/profile/edit" className={buttonClasses("outline", "sm")}>
               ویرایش پروفایل
             </Link>
             <LogoutButton />
