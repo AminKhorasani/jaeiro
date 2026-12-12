@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 
 const items: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "خانه", icon: "home" },
-  { href: "/map", label: "نقشه", icon: "map" },
+  { href: "/#map", label: "نقشه", icon: "map" },
   { href: "/collections", label: "کالکشن", icon: "collection" },
   { href: "/leaderboard", label: "رتبه‌ها", icon: "trophy" },
   { href: "/profile", label: "پروفایل", icon: "user" },

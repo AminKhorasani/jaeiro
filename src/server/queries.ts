@@ -280,7 +280,7 @@ export async function getVendorExperienceSummary(vendorId: string) {
 export async function getHeroVendors(limit = 400) {
   const rows = await prisma.vendor.findMany({
     where: { status: "active", deleted_at: null, latitude: { not: null }, longitude: { not: null } },
-    include: { hero_media: { select: { url: true } }, tags: { include: { tag: { select: { slug: true } } } } },
+    include: { hero_media: { select: { url: true } }, tags: { include: { tag: { select: { slug: true, name_fa: true } } } } },
     orderBy: { avg_rating: "desc" },
     take: limit,
   });
@@ -290,11 +290,14 @@ export async function getHeroVendors(limit = 400) {
     name: v.name,
     vendor_type: v.vendor_type as string,
     neighborhood: v.neighborhood,
+    address: v.address,
     latitude: Number(v.latitude),
     longitude: Number(v.longitude),
     avg_rating: Number(v.avg_rating),
     reviews_count: v.reviews_count,
+    price_range: v.price_range,
     image: v.hero_media?.url ?? null,
     tags: v.tags.map((t) => t.tag.slug),
+    tag_names: v.tags.map((t) => t.tag.name_fa),
   }));
 }

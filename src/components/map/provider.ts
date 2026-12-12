@@ -13,7 +13,7 @@
  *
  * To add Neshan / Map.ir (or any keyed provider) later, push another entry into
  * MAP_STYLES reading its key from env in the `url`. Nothing else needs to change —
- * MapView/LeafletMap only consume this module's exports.
+ * the home map hero (app/_home/HeroMap.tsx) only consumes this module's exports.
  */
 export type MapStyle = {
   id: string;

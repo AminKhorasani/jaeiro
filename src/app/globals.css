@@ -240,24 +240,10 @@
   font-family: inherit;
   background: #f7ebdd;
 }
-/* Soft vignette above the tiles but below markers/popups (overlay pane is z 400). */
-.jm-map .leaflet-container::after {
-  content: ""; position: absolute; inset: 0; z-index: 399; pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 45%, transparent 62%, rgba(92, 33, 3, .16) 100%);
-}
 /* Default style: free OSM tiles muted and warmed into the brand's cream/terracotta palette. */
 .jm-tiles-warm { filter: grayscale(.55) sepia(.38) saturate(1.15) hue-rotate(-8deg) brightness(1.07) contrast(.88); }
 /* Night: the same OSM tiles inverted into a warm dark map. */
 .jm-tiles-night { filter: invert(1) hue-rotate(180deg) grayscale(.35) sepia(.25) brightness(.9) contrast(.88); }
-
-/* Frosted glass used by map controls / legend / menus */
-.jm-glass {
-  background: rgba(255, 252, 248, .82);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  backdrop-filter: blur(12px) saturate(1.4);
-  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 6px 22px rgba(95, 60, 20, .16);
-  border: 1px solid rgba(232, 216, 194, .9);
-}
 
 .leaflet-control-attribution {
   font-size: 10px; border-radius: 10px 0 0 0; padding: 1px 8px !important;
@@ -265,64 +251,15 @@
 }
 .leaflet-control-attribution a { color: #8a7a6b; }
 
-/* Popup: a photo card, no default chrome */
-.jm-popup .leaflet-popup-content-wrapper {
-  padding: 0; overflow: hidden; border-radius: 1.25rem;
-  box-shadow: 0 18px 48px rgba(60, 30, 8, .28); border: 0;
-}
-.jm-popup .leaflet-popup-content { margin: 0; width: 256px !important; }
-.jm-popup .leaflet-popup-tip { background: #fff; box-shadow: none; }
-.jm-popup { animation: j-pop .35s cubic-bezier(.2,.8,.2,1) both; }
-
-/* "Photo sticker" markers (see components/map/LeafletMap.tsx) */
+/* Shared marker bits (home map hero) */
 .jm-marker-wrap { background: transparent; border: 0; }
-.jm-marker {
-  position: relative; width: 56px; height: 70px;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  animation: jm-in .55s cubic-bezier(.2,.9,.25,1.25) both; animation-delay: var(--d, 0ms);
-}
-@keyframes jm-in { from { opacity: 0; transform: translateY(-14px) scale(.6) } to { opacity: 1; transform: none } }
-.jm-sticker {
-  position: relative; width: 48px; height: 48px; margin-bottom: 7px;
-  border-radius: 15px; background: var(--c); border: 3px solid #fff;
-  box-shadow: 0 0 0 1.5px var(--c), 0 8px 18px rgba(60, 30, 8, .32);
-  transform: rotate(var(--tilt, 0deg)); transform-origin: 50% 100%;
-  transition: transform .35s cubic-bezier(.3,1.5,.4,1), box-shadow .3s;
-  display: flex; align-items: center; justify-content: center;
-}
-.jm-sticker img { width: 100%; height: 100%; object-fit: cover; border-radius: 11px; display: block; }
-.jm-emoji { font-size: 22px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
-.jm-rate {
-  position: absolute; top: -9px; inset-inline-end: -12px;
-  padding: 1px 6px; border-radius: 999px; background: #fff; color: #1f1f1f;
-  font-size: 10.5px; font-weight: 800; line-height: 16px; white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(60,30,8,.25); border: 1.5px solid var(--c);
-}
-/* exact location: small dot under the sticker */
-.jm-dot {
-  position: absolute; bottom: 0; width: 10px; height: 10px; border-radius: 999px;
-  background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35);
-}
-.jm-dot::after {
-  content: ""; position: absolute; inset: -6px; border-radius: 999px; border: 2px solid var(--c); opacity: 0;
-}
 .jm-label {
-  position: absolute; bottom: 64px; left: 50%; transform: translate(-50%, 6px);
+  position: absolute; left: 50%; transform: translate(-50%, 6px);
   padding: 4px 10px; border-radius: 999px; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis;
-  background: rgba(31, 24, 18, .88); color: #fff; font-size: 12px; font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0,0,0,.25); opacity: 0; pointer-events: none;
+  background: rgba(31, 24, 18, .9); color: #fff; font-size: 12px; font-weight: 700;
+  box-shadow: 0 6px 16px rgba(0,0,0,.3); opacity: 0; pointer-events: none;
   transition: opacity .2s, transform .25s cubic-bezier(.2,.8,.2,1);
 }
-.leaflet-marker-icon:hover .jm-sticker, .jm-marker.is-active .jm-sticker {
-  transform: rotate(0deg) scale(1.16) translateY(-3px);
-  box-shadow: 0 0 0 2px var(--c), 0 14px 26px rgba(60, 30, 8, .38);
-}
-.leaflet-marker-icon:hover .jm-label, .jm-marker.is-active .jm-label { opacity: 1; transform: translate(-50%, -4px); }
-.jm-marker.is-active .jm-dot::after { animation: j-pulse-ring 1.6s ease-out infinite; opacity: 1; }
-/* zoomed out: smaller stickers, no rating, so a dense area stays readable */
-.jm-far .jm-sticker { width: 36px; height: 36px; border-radius: 12px; border-width: 2.5px; }
-.jm-far .jm-sticker img { border-radius: 9px; }
-.jm-far .jm-rate { display: none; }
 /* "near me" */
 .jm-me { display: block; width: 22px; height: 22px; border-radius: 999px; background: #1f84c9; border: 4px solid #fff; box-shadow: 0 0 0 6px rgba(31,132,201,.22), 0 2px 8px rgba(0,0,0,.3); }
 
@@ -332,36 +269,53 @@
 .leaflet-container.jaeiro-drawing { cursor: crosshair; }
 
 /* ---- Home map hero (app/_home/HeroMap.tsx) ---- */
-/* every place: a softly breathing ember */
+/* One marker, two states: an ember dot, and the logo's pizza slice. Classes on .jh-pin
+   switch between them with transitions, so places light up / go dark instead of popping. */
+.jh-pin { position: relative; width: 34px; height: 44px; animation: jh-in .6s cubic-bezier(.2,.9,.25,1.2) both; animation-delay: var(--i, 0ms); }
+@keyframes jh-in { from { opacity: 0; transform: scale(.4) } to { opacity: 1; transform: none } }
+
+/* ember (default) */
 .jh-dot {
-  position: absolute; inset: 3px; border-radius: 999px; background: #ffe9d6;
-  box-shadow: 0 0 0 2px rgba(255, 233, 214, .18), 0 0 12px 3px rgba(255, 190, 140, .55);
+  position: absolute; left: 12px; top: 33px; width: 10px; height: 10px; border-radius: 999px; background: #ffe9d6;
+  box-shadow: 0 0 0 2px rgba(255, 233, 214, .16), 0 0 12px 3px rgba(255, 190, 140, .55);
   animation: jh-breathe 3.2s ease-in-out infinite; animation-delay: var(--d, 0ms);
-  transition: opacity .4s, transform .3s;
+  transition: opacity .5s ease, transform .5s ease, box-shadow .5s ease, background .5s ease;
 }
-.jh-dot.is-dim { opacity: .35; box-shadow: 0 0 6px 1px rgba(255, 190, 140, .35); animation: none; }
-@keyframes jh-breathe { 0%,100% { transform: scale(.85); opacity: .75 } 50% { transform: scale(1.1); opacity: 1 } }
-.jh-dot-label { bottom: 18px; }
-.leaflet-marker-icon:hover .jh-dot { transform: scale(1.4); opacity: 1; }
-/* a match: the logo's pizza slice, glowing */
-.jh-hit { position: relative; width: 34px; height: 44px; animation: jh-drop .7s cubic-bezier(.2,.9,.25,1.3) both; animation-delay: var(--d, 0ms); }
-@keyframes jh-drop { from { opacity: 0; transform: translateY(-22px) rotate(-25deg) scale(.5) } to { opacity: 1; transform: none } }
+@keyframes jh-breathe { 0%,100% { transform: scale(.85); opacity: .78 } 50% { transform: scale(1.12); opacity: 1 } }
+
+/* light off: outside the chosen category */
+.jh-pin.is-dim .jh-dot { animation: none; opacity: .55; transform: scale(.75); background: #d9c9b8; box-shadow: 0 0 0 2px rgba(217, 201, 184, .12); }
+
+/* light on: the slice rises out of the ember, glowing */
+.jh-lit { position: absolute; inset: 0; opacity: 0; transform: translateY(10px) scale(.4); transform-origin: 50% 88%; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.9,.25,1.3); pointer-events: none; }
+.jh-pin.is-lit .jh-lit { opacity: 1; transform: none; }
+.jh-pin.is-lit .jh-dot { opacity: 0; transform: scale(.3); }
 .jh-slice {
-  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  position: absolute; left: -11px; top: -3px; width: 34px; height: 44px; overflow: visible;
   fill: #F2620E; stroke: #FFF5EC; stroke-width: 16; stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(242, 98, 14, .9)) drop-shadow(0 4px 6px rgba(0,0,0,.45));
-  /* rotated about its tip so the crust sits on top and the point marks the place */
+  filter: drop-shadow(0 0 7px rgba(242, 98, 14, .95)) drop-shadow(0 4px 6px rgba(0,0,0,.45));
   transform-origin: 82% 94%; transform: rotate(-30deg); transition: transform .35s cubic-bezier(.3,1.5,.4,1);
 }
 .jh-topping { fill: #FFE3C7; stroke: none; }
 .jh-glow {
-  position: absolute; right: 0; bottom: -2px; width: 12px; height: 12px; border-radius: 999px;
-  background: rgba(242, 98, 14, .55); animation: j-pulse-ring 2s ease-out infinite;
+  position: absolute; left: 11px; top: 32px; width: 12px; height: 12px; border-radius: 999px;
+  background: rgba(242, 98, 14, .55); animation: j-pulse-ring 2.2s ease-out infinite;
 }
-.leaflet-marker-icon:hover .jh-slice { transform: rotate(-44deg) translateY(-8%) scale(1.18); }
-.leaflet-marker-icon:hover .jh-hit .jm-label { opacity: 1; transform: translate(-50%, -4px); }
-.jh-hit .jm-label { bottom: 48px; }
-.leaflet-marker-icon:hover .jh-dot-label { opacity: 1; transform: translate(-50%, -4px); }
+
+/* hover + selected */
+.jh-pin .jm-label { bottom: 46px; }
+.jh-pin:not(.is-lit) .jm-label { bottom: 16px; }
+.leaflet-marker-icon:hover .jh-pin .jm-label, .jh-pin.is-selected .jm-label { opacity: 1; transform: translate(-50%, -4px); }
+.leaflet-marker-icon:hover .jh-pin:not(.is-lit) .jh-dot { transform: scale(1.5); opacity: 1; }
+.leaflet-marker-icon:hover .jh-slice, .jh-pin.is-selected .jh-slice { transform: rotate(-44deg) translateY(-8%) scale(1.22); }
+/* a selected place that is not in the category still gets a lit slice */
+.jh-pin.is-selected .jh-lit { opacity: 1; transform: none; }
+.jh-pin.is-selected .jh-dot { opacity: 0; }
+.jh-pin.is-selected .jh-glow { background: rgba(255, 233, 214, .7); }
+
 /* the search's send button is the logo: its slice lifts out once there is something to send */
 .jh-send.is-ready .j-slice { transform: translate(-16%, -16%) rotate(-12deg); }
 .jh-send.is-ready { box-shadow: 0 0 0 4px rgba(242, 98, 14, .25), 0 8px 22px rgba(242, 98, 14, .45); }
+
+/* place card enters from above */
+.jh-card { animation: j-fade-up .4s cubic-bezier(.2,.8,.2,1) both; }

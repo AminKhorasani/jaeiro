@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 const navLinks = [
   { href: "/vendors", label: "کشف جاها" },
-  { href: "/map", label: "نقشه" },
+  { href: "/#map", label: "نقشه" },
   { href: "/events", label: "ایونت‌ها" },
   { href: "/collections", label: "کالکشن‌ها" },
   { href: "/leaderboard", label: "لیدربورد" },

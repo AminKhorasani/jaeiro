@@ -7,7 +7,7 @@ const columns = [
     title: "کشف کن",
     links: [
       { href: "/vendors", label: "کشف جاها" },
-      { href: "/map", label: "نقشه" },
+      { href: "/#map", label: "نقشه" },
       { href: "/collections", label: "کالکشن‌ها" },
       { href: "/events", label: "ایونت‌ها" },
     ],

@@ -68,7 +68,7 @@ export function ProfileTabs({
               title="هنوز ریویویی ننوشتی"
               description="اولین تجربه‌ت رو ثبت کن تا اینجا ببینیش."
               action={
-                <Link href="/map" className={buttonClasses("primary", "md")}>
+                <Link href="/#map" className={buttonClasses("primary", "md")}>
                   پیدا کردن یه جا
                 </Link>
               }

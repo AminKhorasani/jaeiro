@@ -92,7 +92,7 @@ Caveat, stated plainly: anonymous chatbot prompts are scoped by a client-supplie
 
 > Updated 2026-12: the three **Carto styles were removed** — `basemaps.cartocdn.com` now returns an "API KEY REQUIRED" tile without a key, so they had silently broken. All four styles are now OSM tiles: the default «گرم جایی‌رو» and «شب» are the same OSM tiles re-coloured with CSS filters (`.jm-tiles-warm` / `.jm-tiles-night` in `globals.css`); «ملایم» is OSM France's HOT style. Esri basemaps were tested and work keyless, but their terms for commercial apps are unclear, so they were not adopted.
 
-**Markers (2026-12):** "photo stickers" instead of pins — a tilted white-framed thumbnail of the place (`/photos/vendors/<slug>-sm.jpg`), tinted by vendor type (`TYPE_COLOR` in `lib/art.ts`), with its rating and an exact-location dot; shrinks below zoom 13. Marker HTML is built as a string, so vendor names are HTML-escaped there. Hovering a card in the `/map` list highlights its sticker and vice versa. Custom glass zoom/"near me" controls (browser Geolocation API only) and a type legend.
+**Markers (2026-12, superseded by §8c — the standalone map page was removed):** "photo stickers" instead of pins — a tilted white-framed thumbnail of the place (`/photos/vendors/<slug>-sm.jpg`), tinted by vendor type (`TYPE_COLOR` in `lib/art.ts`), with its rating and an exact-location dot; shrinks below zoom 13. Marker HTML is built as a string, so vendor names are HTML-escaped there. Hovering a card in the `/map` list highlights its sticker and vice versa. Custom glass zoom/"near me" controls (browser Geolocation API only) and a type legend.
 
 **Explicitly not used:** geocoding, reverse geocoding, and routing services. Vendor coordinates come only from `vendors.latitude/longitude`; "directions" is a plain external navigation URL built from lat/lng and handed to the user's device — not an API call.
 
@@ -111,14 +111,17 @@ Caveat, stated plainly: anonymous chatbot prompts are scoped by a client-supplie
 
 `/vendors` is the browse surface: free-text search (name, description, neighborhood, address, tag names via `ILIKE`), facet filters (type, tag, neighborhood, active event), four sort orders, and pagination at 24/page. All state lives in the URL, so results are shareable and back-button friendly, and filtering happens server-side. Facets come from `getFilterFacets()` — real data, not a hardcoded list. The header carries a search box (desktop) and a search link (mobile).
 
-## 8c. Home map hero (added 2026-12)
+## 8c. Home map hero — the only map (2026-12)
 
-The home page opens on a live "Tehran at night" map (`app/_home/MapHero.tsx` + `HeroMap.tsx`), inspired by map-first discovery products but in Jaeiro's own identity: espresso-dark OSM tiles (`.jm-tiles-night`), every place a glowing ember, and the places matching the current mood rendered as the **pizza slice cut out of the «ج» logo**. A mood dock (bespoke `OccasionIcon`s + counts) and a free-text "wish" search sit over the map; the search's send button is the logo glyph, whose slice lifts once there is text.
+The map lives **only** in the home hero (`app/_home/MapHero.tsx` overlay + `HeroMap.tsx` Leaflet). `/map` redirects to `/#map` (keeping `?tag=`), and nav links point at `/#map`. The former `/map` page, `MapView` and `LeafletMap` were removed. Everything on the map works in place; only the place card's explicit links (full vendor page, external directions) leave the page.
 
-- Wishes are understood **client-side against our own tag vocabulary** (`lib/occasions.ts` → `parseWish` / `matchVendors`): «یه کافه‌ی دنج برای دیت» → type `cafe` + tags `date`, `cozy`. Strict match first, then "most tags in common", so a wish never lands on an empty map. Anything it cannot place goes to `/vendors?q=` (ILIKE search). No AI and nothing is stored — the chatbot waitlist is unaffected.
-- The opening mood follows the time of day in Tehran (server-decided, no hydration flicker).
-- Data: `getHeroVendors()` (all mappable active vendors + tag slugs). The map does not hijack page scroll (wheel zoom off; drag off on touch devices).
-- The previous photo slider lives on below the hero as `MomentsSlider`; the photo occasion tiles were removed (the dock replaces them).
+- **Look:** espresso-dark OSM tiles (`.jm-tiles-night`); each place is one marker with two states — an ember dot and the **pizza slice cut out of the «ج» logo**. Category changes toggle `is-lit` / `is-dim` / `is-selected` classes on existing markers (never rebuild them), so places light up and go dark with CSS transitions.
+- **Dock:** switches between «حال‌وهوا» (شاهکار = rating ≥ 4.5، دونفره، دورهمی، اقتصادی، فوتبال، مافیا + کار، فضای باز، لوکس) and «غذا» (برگر، پیتزا، قهوه، ایرانی، بستنی و آبمیوه، صبحانه). Definitions in `lib/occasions.ts`.
+- **Wish search:** free text parsed client-side against the same vocabulary (`parseWish` / `matchVendors`; strict, then "most tags in common"). Unparseable text goes to `/vendors?q=`. No AI, nothing stored.
+- **Place card:** tapping a marker (or a result under the headline) opens a card over the map — rendered in the React overlay, not as a Leaflet popup (popups sat under the hero's gradient/dock layers). On phones the map flies so the pin lands between card and dock.
+- **Fullscreen:** the same map grows from its box to the viewport with a FLIP motion (fixed positioning + transition, ~620 ms); body scroll locks; Esc exits (closing lasso → card → fullscreen in that order). Wheel zoom and touch drag are enabled only in fullscreen so the embedded map never traps page scroll.
+- **Lasso «انتخاب روی نقشه»:** draws an area in place; lit = category ∩ area. «نزدیک من» uses the browser Geolocation API only.
+- Opening category follows Tehran time of day, or `?tag=` from the URL.
 
 ## 9. Build/tooling notes (environment-specific)
 

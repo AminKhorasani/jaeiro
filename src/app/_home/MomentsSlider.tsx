@@ -193,7 +193,7 @@ export function MomentsSlider({ initialPhase }: { initialPhase: Phase }) {
                   <Icon name="arrow-start" className="size-[18px] transition-transform group-hover:-translate-x-1" strokeWidth={2.2} />
                 </Link>
                 <Link
-                  href="/map"
+                  href="/#map"
                   className="inline-flex h-12 items-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-5 font-bold !text-white backdrop-blur-md transition hover:bg-white/20"
                 >
                   <Icon name="map" className="size-[18px]" />

@@ -80,7 +80,8 @@ const steps = [
   { spot: "trophy" as const, title: "امتیاز بگیر", text: "با هر تجربه‌ی تأییدشده و رأی مفید امتیاز و نشان می‌گیری و تو لیدربورد بالا می‌ری." },
 ];
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const { tag } = await searchParams;
   const [events, collections, trending, activeUsers, stats, user, recent, wheel, heroVendors] = await Promise.all([
     getActiveEvents(12),
     getFeaturedCollections(8),
@@ -97,7 +98,7 @@ export default async function HomePage() {
   return (
     <div className="space-y-14 pb-6 sm:space-y-16">
       <div>
-        <MapHero vendors={heroVendors} initialPhase={phase} stats={stats} />
+        <MapHero vendors={heroVendors} initialPhase={phase} initialTag={tag ?? null} stats={stats} />
         <ActivityTicker items={recent} />
       </div>
 
