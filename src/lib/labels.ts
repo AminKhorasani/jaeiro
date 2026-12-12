@@ -152,3 +152,17 @@ export function labelOr(map: Record<string, string>, key: string | null | undefi
   if (!key) return fallback;
   return map[key] ?? key;
 }
+
+/** Short noun form of an experience type, for charts and tickers ("دیت", not "برای دیت رفتم"). */
+export const experienceTypeShort: Record<string, string> = {
+  dine_in: "حضوری",
+  order: "سفارش",
+  date: "دیت",
+  gathering: "دورهمی",
+  football: "فوتبال",
+  mafia: "مافیا",
+  work_meeting: "کار و جلسه",
+  breakfast: "صبحانه",
+  birthday: "تولد",
+  other: "سایر",
+};

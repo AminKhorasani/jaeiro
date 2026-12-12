@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="پیتزا — جایی‌رو">
+<style>
+.f,.b,.s,.t,.w,.p,.r,.d,.l{transform-box:fill-box;transform-origin:center}
+.f{animation:f 5s ease-in-out infinite}
+.b{animation:b 3.4s ease-in-out infinite}
+.s{animation:s 2.8s ease-out infinite}
+.t{animation:t 2.6s ease-in-out infinite}
+.w{animation:w 3s ease-in-out infinite}
+.p{animation:p 2.4s ease-out infinite}
+.r{animation:r 22s linear infinite}
+.d{animation:d 4s linear infinite}
+.l{transform-origin:50% 100%;animation:l 4s cubic-bezier(.3,.7,.3,1) infinite}
+.k2{animation-delay:.6s}.k3{animation-delay:1.2s}.k4{animation-delay:1.8s}.k5{animation-delay:2.4s}
+@keyframes f{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes b{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes s{0%{transform:translateY(14px) scaleY(.8);opacity:0}35%{opacity:.85}100%{transform:translateY(-30px) scaleY(1.1);opacity:0}}
+@keyframes t{0%,100%{transform:scale(.55);opacity:.3}50%{transform:scale(1);opacity:1}}
+@keyframes w{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes p{0%{transform:scale(.7);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+@keyframes r{to{transform:rotate(360deg)}}
+@keyframes d{0%{transform:translateY(-60px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(330px) rotate(260deg);opacity:0}}
+@keyframes l{0%,60%,100%{transform:translateY(0) rotate(0)}72%{transform:translateY(-34px) rotate(-8deg)}86%{transform:translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0E7"/><stop offset="1" stop-color="#FFF5EC"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#F2620E" opacity=".10"/></pattern>
+</defs>
+<g transform="translate(400 300)"><g class="r"><circle r="250" fill="none" stroke="#FFC09A" stroke-width="2" stroke-dasharray="4 14" opacity=".7"/></g></g>
+<circle cx="400" cy="300" r="205" fill="#fff" opacity=".6"/>
+<circle cx="400" cy="300" r="165" fill="#FFF0E7"/>
+
+<ellipse cx="400" cy="470" rx="190" ry="20" fill="#1F1F1F" opacity=".07"/>
+<g stroke="#D2BFA4" stroke-width="6" stroke-linecap="round" fill="none">
+  <path class="s" d="M440 150c-10-14 10-22 0-36"/><path class="s k3" d="M490 170c-10-14 10-22 0-36"/>
+</g>
+<circle cx="400" cy="316" r="160" fill="#E8D8C2"/>
+<circle cx="400" cy="310" r="160" fill="#F4A62A"/>
+<circle cx="400" cy="310" r="138" fill="#D84C3E" opacity=".85"/>
+<circle cx="400" cy="310" r="132" fill="#FFD36B"/>
+<circle cx="460" cy="250" r="15" fill="#D84C3E"/><circle cx="456" cy="246" r="4" fill="#fff" opacity=".3"/><circle cx="480" cy="350" r="15" fill="#D84C3E"/><circle cx="476" cy="346" r="4" fill="#fff" opacity=".3"/><circle cx="400" cy="390" r="15" fill="#D84C3E"/><circle cx="396" cy="386" r="4" fill="#fff" opacity=".3"/><circle cx="330" cy="340" r="15" fill="#D84C3E"/><circle cx="326" cy="336" r="4" fill="#fff" opacity=".3"/><circle cx="430" cy="310" r="15" fill="#D84C3E"/><circle cx="426" cy="306" r="4" fill="#fff" opacity=".3"/><circle cx="500" cy="290" r="8" fill="none" stroke="#1F1F1F" stroke-width="5"/><circle cx="360" cy="400" r="8" fill="none" stroke="#1F1F1F" stroke-width="5"/><circle cx="440" cy="400" r="8" fill="none" stroke="#1F1F1F" stroke-width="5"/><circle cx="390" cy="330" r="8" fill="none" stroke="#1F1F1F" stroke-width="5"/><path d="M470 200q14-16 28 0q-14 16-28 0Z" fill="#3F8F5B" transform="rotate(20 470 200)"/><path d="M320 380q14-16 28 0q-14 16-28 0Z" fill="#3F8F5B" transform="rotate(-30 320 380)"/><path d="M500 380q14-16 28 0q-14 16-28 0Z" fill="#3F8F5B" transform="rotate(60 500 380)"/>
+<path d="M400 310 L254.5 226 A168 168 0 0 1 356.5 147.7 Z" fill="#FFF0E7"/>
+<g class="l" style="transform-origin:35% 45%">
+  <g transform="translate(-22 -28)">
+    <path d="M400 310 L261.4 230 A160 160 0 0 1 358.6 155.4 Z" fill="#F4A62A"/>
+    <path d="M400 310 L280.5 241 A138 138 0 0 1 364.3 176.7 Z" fill="#FFD36B"/>
+    <circle cx="352" cy="232" r="13" fill="#D84C3E"/><circle cx="348" cy="228" r="4" fill="#fff" opacity=".3"/>
+    <circle cx="330" cy="262" r="7" fill="none" stroke="#1F1F1F" stroke-width="4"/>
+    <path d="M372 262q10-12 20 0q-10 12-20 0Z" fill="#3F8F5B"/>
+  </g>
+</g>
+<g transform="translate(210 190) scale(1.0)"><path class="t " d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#F4A62A"/></g><g transform="translate(600 180) scale(0.9)"><path class="t k2" d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#FF7E37"/></g><g transform="translate(610 450) scale(0.7)"><path class="t k4" d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#F4A62A"/></g>
+
+</svg>

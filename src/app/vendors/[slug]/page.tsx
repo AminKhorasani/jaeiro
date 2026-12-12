@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
+import { HeroCover } from "@/components/layout/HeroCover";
+import { vendorCover } from "@/lib/art";
 import { notFound } from "next/navigation";
 import { buttonClasses } from "@/components/ui/Button";
 import { Tag, StatusPill } from "@/components/ui/Tag";
@@ -10,7 +13,8 @@ import { ReviewCard } from "@/components/cards/ReviewCard";
 import { VendorActions } from "@/components/actions/VendorActions";
 import { ShareButton } from "@/components/actions/ShareButton";
 import { ReportButton } from "@/components/actions/ReportButton";
-import { getVendorBySlug } from "@/server/queries";
+import { getVendorBySlug, getVendorExperienceSummary } from "@/server/queries";
+import { ExperienceGlance } from "@/components/vendor/ExperienceGlance";
 import { findActiveReview } from "@/server/reviews";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -59,9 +63,10 @@ export default async function VendorPage({
   const user = await getCurrentUser();
 
   // Per-user vendor state + approved reviews (with the viewer's votes).
-  const [savedVendor, vendorActions, reviews] = await Promise.all([
+  const [savedVendor, vendorActions, summary, reviews] = await Promise.all([
     user ? prisma.savedVendor.findUnique({ where: { user_id_vendor_id: { user_id: user.id, vendor_id: vendor.id } } }) : null,
     user ? prisma.userVendorAction.findMany({ where: { user_id: user.id, vendor_id: vendor.id } }) : [],
+    getVendorExperienceSummary(vendor.id),
     prisma.review.findMany({
       where: { vendor_id: vendor.id, status: "approved", deleted_at: null },
       include: {
@@ -93,11 +98,17 @@ export default async function VendorPage({
       : null;
   const isClosed = vendor.status === "closed";
   const tags = vendor.tags.map((vt) => vt.tag).filter(Boolean);
+  const cover = vendorCover({
+    slug: vendor.slug,
+    image: vendor.hero_media?.url,
+    vendor_type: vendor.vendor_type,
+    tags: tags.map((t) => t.name_fa),
+  });
   const reviewSlug = `/vendors/${vendor.slug}/review`;
   // A user has at most one active review per vendor, so the CTA becomes "edit" once
   // they have written one — the review page itself doubles as the edit form.
   const myReview = user ? await findActiveReview(user.id, vendor.id) : null;
-  const reviewCtaLabel = myReview ? "✏️ ویرایش تجربه‌ی من" : "✍️ ثبت تجربه";
+  const reviewCtaLabel = myReview ? "ویرایش تجربه‌ی من" : "ثبت تجربه";
 
   // JSON-LD: pick a schema.org type from the vendor type.
   const ldType = vendor.vendor_type === "cafe" ? "CafeOrCoffeeShop" : "Restaurant";
@@ -137,35 +148,27 @@ export default async function VendorPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* HERO */}
-      <section className="relative aspect-[16/9] w-full overflow-hidden bg-ink-100 sm:aspect-[21/9]">
-        {vendor.hero_media?.url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={vendor.hero_media.url} alt={vendor.name} className="size-full object-cover" />
-        ) : (
-          <div className="flex size-full items-center justify-center bg-gradient-to-br from-brand-100 via-brand-200 to-leaf-100 text-7xl">
-            {vendorTypeEmoji[vendor.vendor_type] ?? "🍽️"}
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-        <div className="container-app absolute inset-x-0 bottom-0 pb-5 text-white">
+      <HeroCover cover={cover} alt={vendor.name}>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-ink-800 backdrop-blur">
               {vendorTypeEmoji[vendor.vendor_type]} {typeLabel}
             </span>
             {isClosed && <StatusPill tone="danger">{vendorStatusLabels.closed}</StatusPill>}
           </div>
-          <h1 className="mt-2 text-2xl font-extrabold drop-shadow sm:text-4xl">{vendor.name}</h1>
+          <h1 className="mt-2 text-2xl font-black text-white drop-shadow sm:text-4xl">{vendor.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/90">
-            <span className="rounded-full bg-black/30 px-2 py-1 backdrop-blur">
+            <span className="rounded-full bg-white/90 px-2.5 py-1 backdrop-blur">
               <RatingStars value={rating} count={vendor.reviews_count} size="sm" />
             </span>
             {(vendor.neighborhood || vendor.address) && (
-              <span className="drop-shadow">📍 {vendor.neighborhood ?? vendor.address}</span>
+              <span className="inline-flex items-center gap-1 drop-shadow">
+                <Icon name="pin" className="size-4" />
+                {vendor.neighborhood ?? vendor.address}
+              </span>
             )}
             {vendor.price_range && <span className="drop-shadow">· {priceRangeLabels[vendor.price_range]}</span>}
           </div>
-        </div>
-      </section>
+      </HeroCover>
 
       <div className="container-app -mt-1 space-y-8 py-6">
         {isClosed && (
@@ -185,16 +188,20 @@ export default async function VendorPage({
                 rel="noreferrer"
                 className="chip border-ink-200 px-3 py-2 text-sm text-ink-700 hover:border-brand-300 hover:text-brand-700"
               >
-                🧭 مسیریابی
+                <Icon name="compass" className="size-4" />
+                مسیریابی
               </a>
             )}
             <ShareButton title={vendor.name} />
             <ReportButton entityType="vendor" entityId={vendor.id} />
             <Link href={reviewSlug} className={buttonClasses("primary", "md", "ms-auto")}>
+              <Icon name="pen" className="size-[18px]" />
               {reviewCtaLabel}
             </Link>
           </div>
         </section>
+
+        <ExperienceGlance summary={summary} />
 
         <div className="grid gap-8 lg:grid-cols-3">
           {/* MAIN COLUMN */}
@@ -225,7 +232,7 @@ export default async function VendorPage({
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-ink-800">{item.name}</span>
-                          {item.is_signature && <StatusPill tone="brand">⭐ ویژه</StatusPill>}
+                          {item.is_signature && <StatusPill tone="brand">ویژه</StatusPill>}
                         </div>
                         {item.description && <p className="mt-0.5 text-sm text-ink-500">{item.description}</p>}
                       </div>
@@ -273,7 +280,8 @@ export default async function VendorPage({
                       href={`/collections/${cv.collection.slug}`}
                       className="chip border-ink-200 px-3 py-1.5 text-sm text-ink-700 hover:border-brand-300 hover:text-brand-700"
                     >
-                      📚 {cv.collection.title}
+                      <Icon name="collection" className="size-4 text-brand-600" />
+                      {cv.collection.title}
                     </Link>
                   ))}
                 </div>
@@ -378,7 +386,8 @@ export default async function VendorPage({
               )}
               {directionsHref && (
                 <a href={directionsHref} target="_blank" rel="noreferrer" className={buttonClasses("outline", "md", "w-full")}>
-                  🧭 مسیریابی با گوگل‌مپ
+                  <Icon name="compass" className="size-[18px] text-brand-600" />
+                  مسیریابی با گوگل‌مپ
                 </a>
               )}
             </div>

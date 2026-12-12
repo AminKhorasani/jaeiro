@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { api } from "@/lib/client/api";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
+import { Icon } from "@/components/ui/Icon";
 
 type State = { saved: boolean; want_to_go: boolean; visited: boolean };
 
@@ -63,16 +64,36 @@ export function VendorActions({
     }
   }
 
-  const btn = "chip justify-center py-2 text-sm font-semibold";
+  const btn =
+    "chip justify-center gap-1.5 whitespace-nowrap px-1.5 py-2.5 text-[13px] font-semibold transition duration-200 active:scale-[0.97] disabled:opacity-70 sm:px-3 sm:text-sm";
+  const off = "border-ink-200 bg-white text-ink-700 hover:border-brand-300 hover:text-brand-700";
   return (
     <div className={cn("gap-2", layout === "row" ? "grid grid-cols-3" : "flex flex-col")}>
-      <button onClick={toggleSave} disabled={busy === "save"} className={cn(btn, state.saved ? "border-brand-500 bg-brand-50 text-brand-700" : "border-ink-200 text-ink-700")}>
-        {state.saved ? "★ ذخیره شد" : "☆ ذخیره"}
+      <button
+        onClick={toggleSave}
+        disabled={busy === "save"}
+        aria-pressed={state.saved}
+        className={cn(btn, state.saved ? "border-brand-500 bg-brand-50 text-brand-700" : off)}
+      >
+        <Icon name="bookmark" className={cn("size-4 sm:size-[18px]", state.saved && "fill-current anim-pop")} />
+        {state.saved ? "ذخیره شد" : "ذخیره"}
       </button>
-      <button onClick={() => toggleAction("want_to_go")} disabled={busy === "want_to_go"} className={cn(btn, state.want_to_go ? "border-sky-500 bg-sky-50 text-sky-600" : "border-ink-200 text-ink-700")}>
+      <button
+        onClick={() => toggleAction("want_to_go")}
+        disabled={busy === "want_to_go"}
+        aria-pressed={state.want_to_go}
+        className={cn(btn, state.want_to_go ? "border-accent bg-brand-50 text-brand-800" : off)}
+      >
+        <Icon name="pin" className={cn("size-4 sm:size-[18px]", state.want_to_go && "anim-pop")} />
         می‌خوام برم
       </button>
-      <button onClick={() => toggleAction("visited")} disabled={busy === "visited"} className={cn(btn, state.visited ? "border-leaf-500 bg-leaf-50 text-leaf-700" : "border-ink-200 text-ink-700")}>
+      <button
+        onClick={() => toggleAction("visited")}
+        disabled={busy === "visited"}
+        aria-pressed={state.visited}
+        className={cn(btn, state.visited ? "border-leaf-500 bg-leaf-50 text-leaf-700" : off)}
+      >
+        <Icon name="check-circle" className={cn("size-4 sm:size-[18px]", state.visited && "anim-pop")} />
         رفتم
       </button>
     </div>

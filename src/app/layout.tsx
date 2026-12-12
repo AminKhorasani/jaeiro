@@ -4,6 +4,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { QuickActions } from "@/components/layout/QuickActions";
 
 export const metadata: Metadata = {
   title: {
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main className="min-h-[70vh] pb-20 md:pb-0">{children}</main>
           <Footer />
+          <QuickActions />
           <BottomNav />
         </Providers>
       </body>

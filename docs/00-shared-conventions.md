@@ -13,7 +13,7 @@ Version: `v1.0 (MVP)` — Date: 1405/04 (June 2026) — Scope: Tehran only.
 > | Backend = **NestJS**, separate service (§5) | **Next.js 15 App Router + Route Handlers** under `/api/v1`, same app | ✅ Ratified. Internal layering (`lib/` infra → `server/` domain → `app/api/v1` transport) keeps a later extraction mechanical. |
 > | Admin = **separate app** on `admin.jairo.app` (§5) | `/admin` route group **inside the same app**, RBAC enforced server-side | ✅ Ratified for MVP. One deploy, shared types; revisit if admin ever needs a different security boundary. |
 > | Enums = **TEXT + CHECK** (§3, D-14) | **Native Postgres/Prisma enums** | ✅ Ratified. End-to-end type safety; adding a value costs one migration. |
-> | Map = **Neshan** (§5, D-2) | **Leaflet + free keyless OpenStreetMap/Carto tiles**; no Google, no key, no geocoding/routing | ✅ Ratified for MVP. Provider abstraction in `src/components/map/provider.ts` keeps a Neshan/Map.ir migration to a single entry. |
+> | Map = **Neshan** (§5, D-2) | **Leaflet + free keyless OpenStreetMap tiles** (Carto dropped 2026-12: now requires a key); no Google, no key, no geocoding/routing | ✅ Ratified for MVP. Provider abstraction in `src/components/map/provider.ts` keeps a Neshan/Map.ir migration to a single entry. |
 >
 > Everything else in this document — entity names, enum *values*, business rules, the reputation formula, and badge conditions — remains authoritative and is implemented as written.
 
@@ -210,7 +210,7 @@ These decisions were made by the CTO and are assumed identically across Backend/
 | Server state | **TanStack Query (React Query)** | caching, revalidation | — |
 | Client state | **Zustand** | Lightweight for UI state (filters, modals) | — |
 | Form/validation | **react-hook-form + Zod** | Sharing the schema with the backend | — |
-| Map | ~~Neshan~~ → **Leaflet + free keyless OpenStreetMap/Carto raster tiles** | Ratified 2026-08. No key, no paid API, no geocoding/routing; coordinates come from our own DB. Google tiles explicitly removed | Neshan/Map.ir — one entry in `MAP_STYLES` |
+| Map | ~~Neshan~~ → **Leaflet + free keyless OpenStreetMap raster tiles** | Ratified 2026-08. No key, no paid API, no geocoding/routing; coordinates come from our own DB. Google tiles explicitly removed | Neshan/Map.ir — one entry in `MAP_STYLES` |
 | SMS/OTP | **Kavenegar** (or SMS.ir) | Implemented behind a `SmsProvider` seam (`src/lib/sms/`); OTP codes stored as keyed HMAC, never plaintext | SMS.ir — one file + one env value |
 | File/image storage | **ArvanCloud Object Storage (S3-compatible)** | Domestic CDN, compatible with the S3 SDK | — |
 | Auth | **JWT (short-lived access) + Refresh token** on phone+OTP | stateless, compatible with future mobile | — |

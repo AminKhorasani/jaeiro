@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getFeaturedCollections } from "@/server/queries";
 import { ChatbotForm } from "./ChatbotForm";
-import { LogoMark } from "@/components/brand/Logo";
+import { Spot } from "@/components/illustrations/Spot";
 
 export const metadata: Metadata = {
   title: "دستیار هوشمند",
@@ -15,11 +15,16 @@ export default async function ChatbotPage() {
   return (
     <div className="container-app max-w-2xl py-8">
       {/* Hero */}
-      <div className="overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-surface-warm to-leaf-50 p-6 text-center sm:p-10">
-        <div className="relative mx-auto mb-3 w-fit">
-          <LogoMark size={64} className="shadow-card" />
-          <span className="absolute -bottom-1 -left-1 flex size-6 items-center justify-center rounded-full bg-white text-sm shadow-card">🤖</span>
-        </div>
+      <div className="relative overflow-hidden rounded-3xl border border-brand-100 bg-gradient-to-br from-brand-50 via-surface-warm to-brand-100/60 p-6 text-center sm:p-10">
+        <Spot name="chat" className="mx-auto mb-2 w-40" />
+        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1 text-xs font-bold text-white">
+          به‌زودی
+          <span className="inline-flex gap-0.5" aria-hidden>
+            <span className="typing-dot !size-1" />
+            <span className="typing-dot !size-1" />
+            <span className="typing-dot !size-1" />
+          </span>
+        </span>
         <h1 className="text-2xl font-extrabold text-ink-900 sm:text-3xl">
           دستیار هوشمند جایی‌رو به‌زودی فعال می‌شه
         </h1>

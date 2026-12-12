@@ -209,3 +209,92 @@ export async function getLeaderboard(period: "all" | "week" = "all", limit = 50)
 export async function getActiveUsersPreview(limit = 5) {
   return getLeaderboard("all", limit);
 }
+
+/** Public, non-sensitive community counters for the home hero. */
+export async function getHomeStats() {
+  const [vendors, reviews, members] = await Promise.all([
+    prisma.vendor.count({ where: { status: "active", deleted_at: null } }),
+    prisma.review.count({ where: { status: "approved", deleted_at: null } }),
+    prisma.user.count({ where: { status: "active", deleted_at: null } }),
+  ]);
+  return { vendors, reviews, members };
+}
+
+/** Latest approved reviews for the home activity ticker. Public fields only. */
+export async function getRecentExperiences(limit = 12) {
+  const rows = await prisma.review.findMany({
+    where: { status: "approved", deleted_at: null, vendor: { status: "active", deleted_at: null } },
+    orderBy: { created_at: "desc" },
+    take: limit,
+    select: {
+      id: true,
+      rating: true,
+      experience_type: true,
+      created_at: true,
+      author: { select: { display_name: true } },
+      vendor: { select: { name: true, slug: true } },
+    },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    rating: r.rating,
+    experience_type: r.experience_type as string,
+    created_at: r.created_at,
+    author: r.author?.display_name ?? null,
+    vendor: r.vendor,
+  }));
+}
+
+/**
+ * "What do people come here for?" — the share of each experience type among a vendor's
+ * approved reviews, plus the average of each optional sub-rating.
+ */
+export async function getVendorExperienceSummary(vendorId: string) {
+  const where = { vendor_id: vendorId, status: "approved" as const, deleted_at: null };
+  const [byType, avg] = await Promise.all([
+    prisma.review.groupBy({ by: ["experience_type"], where, _count: { _all: true } }),
+    prisma.review.aggregate({
+      where,
+      _avg: { food_rating: true, value_rating: true, atmosphere_rating: true, service_rating: true },
+    }),
+  ]);
+  const total = byType.reduce((n, r) => n + r._count._all, 0);
+  return {
+    total,
+    types: byType
+      .map((r) => ({ type: r.experience_type as string, count: r._count._all }))
+      .sort((a, b) => b.count - a.count),
+    ratings: {
+      food: avg._avg.food_rating,
+      value: avg._avg.value_rating,
+      atmosphere: avg._avg.atmosphere_rating,
+      service: avg._avg.service_rating,
+    },
+  };
+}
+
+/**
+ * Every mappable active vendor with its tag slugs, for the home map hero. The hero
+ * filters client-side (mood dock + wish search), so this ships one compact list.
+ */
+export async function getHeroVendors(limit = 400) {
+  const rows = await prisma.vendor.findMany({
+    where: { status: "active", deleted_at: null, latitude: { not: null }, longitude: { not: null } },
+    include: { hero_media: { select: { url: true } }, tags: { include: { tag: { select: { slug: true } } } } },
+    orderBy: { avg_rating: "desc" },
+    take: limit,
+  });
+  return rows.map((v) => ({
+    id: v.id,
+    slug: v.slug,
+    name: v.name,
+    vendor_type: v.vendor_type as string,
+    neighborhood: v.neighborhood,
+    latitude: Number(v.latitude),
+    longitude: Number(v.longitude),
+    avg_rating: Number(v.avg_rating),
+    reviews_count: v.reviews_count,
+    image: v.hero_media?.url ?? null,
+    tags: v.tags.map((t) => t.tag.slug),
+  }));
+}

@@ -1,16 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Jaeiro placeholder">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFF0E7"/>
-      <stop offset="100%" stop-color="#FFFFFF"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="600" fill="url(#g)"/>
-  <g opacity="0.10" fill="#F2620E">
-    <circle cx="120" cy="110" r="70"/>
-    <circle cx="700" cy="500" r="95"/>
-    <circle cx="660" cy="90" r="40"/>
-  </g>
-  <text x="400" y="330" font-size="150" text-anchor="middle" dominant-baseline="middle">🎟️</text>
-  <text x="400" y="452" font-size="30" text-anchor="middle" fill="#F2620E" font-family="Vazirmatn, Tahoma, Arial, sans-serif" font-weight="700" opacity="0.75">جایی‌رو</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="ایونت — جایی‌رو">
+<style>
+.f,.b,.s,.t,.w,.p,.r,.d,.l{transform-box:fill-box;transform-origin:center}
+.f{animation:f 5s ease-in-out infinite}
+.b{animation:b 3.4s ease-in-out infinite}
+.s{animation:s 2.8s ease-out infinite}
+.t{animation:t 2.6s ease-in-out infinite}
+.w{animation:w 3s ease-in-out infinite}
+.p{animation:p 2.4s ease-out infinite}
+.r{animation:r 22s linear infinite}
+.d{animation:d 4s linear infinite}
+.l{transform-origin:50% 100%;animation:l 4s cubic-bezier(.3,.7,.3,1) infinite}
+.k2{animation-delay:.6s}.k3{animation-delay:1.2s}.k4{animation-delay:1.8s}.k5{animation-delay:2.4s}
+@keyframes f{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes b{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes s{0%{transform:translateY(14px) scaleY(.8);opacity:0}35%{opacity:.85}100%{transform:translateY(-30px) scaleY(1.1);opacity:0}}
+@keyframes t{0%,100%{transform:scale(.55);opacity:.3}50%{transform:scale(1);opacity:1}}
+@keyframes w{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes p{0%{transform:scale(.7);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+@keyframes r{to{transform:rotate(360deg)}}
+@keyframes d{0%{transform:translateY(-60px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(330px) rotate(260deg);opacity:0}}
+@keyframes l{0%,60%,100%{transform:translateY(0) rotate(0)}72%{transform:translateY(-34px) rotate(-8deg)}86%{transform:translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0E7"/><stop offset="1" stop-color="#FFF9F2"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#F2620E" opacity=".10"/></pattern>
+</defs>
+<g transform="translate(400 300)"><g class="r"><circle r="250" fill="none" stroke="#FFC09A" stroke-width="2" stroke-dasharray="4 14" opacity=".7"/></g></g>
+<circle cx="400" cy="300" r="205" fill="#fff" opacity=".6"/>
+<circle cx="400" cy="300" r="165" fill="#FFF0E7"/>
+
+<g transform="translate(120 40)"><rect class="d k2" x="0" y="0" width="14" height="22" rx="3" fill="#F4A62A"/></g><g transform="translate(210 40)"><rect class="d k4" x="0" y="0" width="12" height="12" rx="3" fill="#3F8F5B"/></g><g transform="translate(300 40)"><rect class="d k3" x="0" y="0" width="16" height="10" rx="3" fill="#FF7E37"/></g><g transform="translate(520 40)"><rect class="d k5" x="0" y="0" width="12" height="20" rx="3" fill="#C86A4A"/></g><g transform="translate(610 40)"><rect class="d k3" x="0" y="0" width="14" height="14" rx="3" fill="#F4A62A"/></g><g transform="translate(680 40)"><rect class="d k2" x="0" y="0" width="10" height="18" rx="3" fill="#F2620E"/></g><g transform="translate(160 40)"><rect class="d k5" x="0" y="0" width="10" height="10" rx="3" fill="#FF9E67"/></g><g transform="translate(450 40)"><rect class="d k4" x="0" y="0" width="12" height="12" rx="3" fill="#3F8F5B"/></g>
+<ellipse cx="400" cy="450" rx="200" ry="20" fill="#1F1F1F" opacity=".07"/>
+<g transform="translate(400 300) rotate(-8)"><g class="b">
+  <path d="M-200-100h400v60a40 40 0 0 0 0 80v60h-400v-60a40 40 0 0 0 0-80Z" fill="#F2620E"/>
+  <path d="M-180-80h360" stroke="#fff" stroke-width="4" opacity=".25"/>
+  <path d="M80-92v184" stroke="#fff" stroke-width="6" stroke-dasharray="10 12" opacity=".7"/>
+  <rect x="-160" y="-46" width="190" height="26" rx="13" fill="#fff" opacity=".95"/>
+  <rect x="-160" y="-6" width="130" height="20" rx="10" fill="#fff" opacity=".65"/>
+  <rect x="-160" y="28" width="90" height="20" rx="10" fill="#fff" opacity=".45"/>
+  <g transform="translate(126 0)"><circle r="28" fill="#fff"/><path d="M0-16 4.7-6.5 15.2-5 7.6 2.4 9.4 12.9 0 8 -9.4 12.9-7.6 2.4-15.2-5-4.7-6.5Z" fill="#F4A62A"/></g>
+</g></g>
+<g transform="translate(170 200) scale(1.0)"><path class="t " d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#F4A62A"/></g><g transform="translate(640 170) scale(0.9)"><path class="t k3" d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#FF7E37"/></g><g transform="translate(620 470) scale(0.7)"><path class="t k5" d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#3F8F5B"/></g>
+
 </svg>

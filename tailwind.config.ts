@@ -87,6 +87,19 @@ const config: Config = {
       maxWidth: {
         app: "1200px",
       },
+      // Motion tokens (docs/04: 120/200/300ms, cubic-bezier(0.2,0.8,0.2,1)). Keyframes for
+      // illustrations live in globals.css; these are the ones used with Tailwind variants.
+      keyframes: {
+        wiggle: { "0%,100%": { transform: "rotate(0)" }, "25%": { transform: "rotate(-10deg)" }, "75%": { transform: "rotate(10deg)" } },
+        "fade-up": { from: { opacity: "0", transform: "translateY(12px)" }, to: { opacity: "1", transform: "none" } },
+      },
+      animation: {
+        wiggle: "wiggle .6s ease-in-out",
+        "fade-up": "fade-up .5s cubic-bezier(.2,.8,.2,1) both",
+      },
+      transitionTimingFunction: {
+        brand: "cubic-bezier(.2,.8,.2,1)",
+      },
     },
   },
   plugins: [],

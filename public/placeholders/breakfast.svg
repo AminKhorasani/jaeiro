@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="صبحانه — جایی‌رو">
+<style>
+.f,.b,.s,.t,.w,.p,.r,.d,.l{transform-box:fill-box;transform-origin:center}
+.f{animation:f 5s ease-in-out infinite}
+.b{animation:b 3.4s ease-in-out infinite}
+.s{animation:s 2.8s ease-out infinite}
+.t{animation:t 2.6s ease-in-out infinite}
+.w{animation:w 3s ease-in-out infinite}
+.p{animation:p 2.4s ease-out infinite}
+.r{animation:r 22s linear infinite}
+.d{animation:d 4s linear infinite}
+.l{transform-origin:50% 100%;animation:l 4s cubic-bezier(.3,.7,.3,1) infinite}
+.k2{animation-delay:.6s}.k3{animation-delay:1.2s}.k4{animation-delay:1.8s}.k5{animation-delay:2.4s}
+@keyframes f{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes b{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes s{0%{transform:translateY(14px) scaleY(.8);opacity:0}35%{opacity:.85}100%{transform:translateY(-30px) scaleY(1.1);opacity:0}}
+@keyframes t{0%,100%{transform:scale(.55);opacity:.3}50%{transform:scale(1);opacity:1}}
+@keyframes w{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes p{0%{transform:scale(.7);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+@keyframes r{to{transform:rotate(360deg)}}
+@keyframes d{0%{transform:translateY(-60px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(330px) rotate(260deg);opacity:0}}
+@keyframes l{0%,60%,100%{transform:translateY(0) rotate(0)}72%{transform:translateY(-34px) rotate(-8deg)}86%{transform:translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0E7"/><stop offset="1" stop-color="#FFF9F2"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#F2620E" opacity=".10"/></pattern>
+</defs>
+<g transform="translate(400 300)"><g class="r"><circle r="250" fill="none" stroke="#FFC09A" stroke-width="2" stroke-dasharray="4 14" opacity=".7"/></g></g>
+<circle cx="400" cy="300" r="205" fill="#fff" opacity=".6"/>
+<circle cx="400" cy="300" r="165" fill="#FFF0E7"/>
+
+<ellipse cx="390" cy="456" rx="210" ry="20" fill="#1F1F1F" opacity=".07"/>
+<g stroke="#D2BFA4" stroke-width="6" stroke-linecap="round" fill="none">
+  <path class="s" d="M320 170c-10-14 10-22 0-36"/><path class="s k3" d="M370 158c-10-14 10-22 0-36"/><path class="s k5" d="M575 232c-8-11 8-18 0-29"/>
+</g>
+<rect x="150" y="296" width="130" height="30" rx="15" fill="#C86A4A" transform="rotate(-14 215 311)"/>
+<circle cx="360" cy="326" r="150" fill="#3C342D"/>
+<circle cx="360" cy="320" r="150" fill="#574C43"/>
+<circle cx="360" cy="320" r="126" fill="#3C342D"/>
+<path d="M276 316c-10-48 34-84 74-74 22-28 78-22 92 16 40 6 60 54 30 84 6 44-44 70-80 50-34 24-90 8-92-32-22-8-32-28-24-44Z" fill="#fff"/>
+<g transform="translate(366 322)"><g class="b"><circle r="42" fill="#F4A62A"/><circle cx="-13" cy="-14" r="11" fill="#fff" opacity=".45"/></g></g>
+<g fill="#3F8F5B"><circle cx="300" cy="372" r="5"/><circle cx="420" cy="388" r="5"/><circle cx="446" cy="286" r="4"/></g>
+<g transform="translate(575 350)">
+  <ellipse cx="0" cy="92" rx="62" ry="12" fill="#E8D8C2"/>
+  <ellipse cx="0" cy="88" rx="62" ry="12" fill="#fff" stroke="#E8D8C2" stroke-width="3"/>
+  <path d="M-34-90h68c0 44-16 52-16 86s16 44 16 86h-68c0-42 16-52 16-86s-16-42-16-86Z" fill="#fff" opacity=".9" stroke="#E8D8C2" stroke-width="3"/>
+  <path d="M-30-62h60c-2 28-13 34-13 58s11 40 13 72h-60c2-32 13-48 13-72s-11-30-13-58Z" fill="#B94104"/>
+  <path d="M-22-50c2 18 9 24 9 46" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".35"/>
+</g>
+<g transform="translate(200 190) scale(1.0)"><path class="t " d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#F4A62A"/></g><g transform="translate(620 150) scale(0.9)"><path class="t k2" d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#FF7E37"/></g><g transform="translate(190 440) scale(0.7)"><path class="t k4" d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#F4A62A"/></g>
+
+</svg>

@@ -72,3 +72,15 @@ export function formatRating(value: number | string | null | undefined): string 
   if (Number.isNaN(n) || n === 0) return "جدید";
   return toFaDigits(n.toFixed(1));
 }
+
+const jalaliDay = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric" });
+const jalaliMonth = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "long" });
+const faTime = new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit" });
+
+/** Split a date into calendar-tile parts: { day: "۴", month: "آذر", time: "۱۸:۳۰" }. */
+export function jalaliParts(date: Date | string | null | undefined): { day: string; month: string; time: string } | null {
+  if (!date) return null;
+  const d = typeof date === "string" ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return null;
+  return { day: jalaliDay.format(d), month: jalaliMonth.format(d), time: faTime.format(d) };
+}

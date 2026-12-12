@@ -2,7 +2,7 @@
  * Map tile providers / styles — ISOLATED ON PURPOSE.
  *
  * MVP policy (approved):
- *  - Free, keyless raster tiles only. No Google Maps, no paid map API.
+ *  - Free, keyless raster tiles only (OpenStreetMap). No Google Maps, no paid map API.
  *  - No geocoding, no reverse geocoding, no routing service.
  *  - Vendor coordinates come solely from our own database (lat/lng).
  *  - Directions open an external navigation URL built from lat/lng — no routing API call.
@@ -18,54 +18,74 @@
 export type MapStyle = {
   id: string;
   label: string; // Persian label shown in the switcher
-  group: "osm" | "carto";
+  group: "osm";
   url: string;
   attribution: string;
   maxZoom: number;
   subdomains?: string[];
+  /** CSS class put on the tile layer — lets us tint free tiles into the brand palette. */
+  className?: string;
+  /** Swatch colour shown in the style picker. */
+  swatch: string;
 };
 
+const OSM_TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+/**
+ * Carto basemaps were dropped (2026-12): cartocdn.com now serves an "API KEY REQUIRED"
+ * tile without a key, which broke every Carto style. All styles below are keyless
+ * OpenStreetMap tiles; the brand look comes from CSS filters (.jm-tiles-* in globals.css).
+ */
 export const MAP_STYLES: MapStyle[] = [
+  {
+    // Default: OSM tiles softened into the brand's cream/terracotta palette.
+    id: "jaeiro",
+    label: "گرم جایی‌رو",
+    group: "osm",
+    url: OSM_TILES,
+    subdomains: ["a", "b", "c"],
+    attribution: OSM_ATTRIBUTION,
+    maxZoom: 19,
+    className: "jm-tiles-warm",
+    swatch: "#F3DFC8",
+  },
   {
     id: "osm",
     label: "استاندارد",
     group: "osm",
-    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    url: OSM_TILES,
     subdomains: ["a", "b", "c"],
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    attribution: OSM_ATTRIBUTION,
     maxZoom: 19,
+    swatch: "#CFE3C4",
   },
   {
-    id: "carto-light",
-    label: "روشن",
-    group: "carto",
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
-    subdomains: ["a", "b", "c", "d"],
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    maxZoom: 20,
+    id: "osm-hot",
+    label: "ملایم",
+    group: "osm",
+    url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+    subdomains: ["a", "b", "c"],
+    attribution: `${OSM_ATTRIBUTION} &copy; OSM France`,
+    maxZoom: 19,
+    swatch: "#E9E2CF",
   },
   {
-    id: "carto-voyager",
-    label: "رنگی",
-    group: "carto",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
-    subdomains: ["a", "b", "c", "d"],
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    maxZoom: 20,
-  },
-  {
-    id: "carto-dark",
-    label: "تیره",
-    group: "carto",
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
-    subdomains: ["a", "b", "c", "d"],
-    attribution: "&copy; OpenStreetMap &copy; CARTO",
-    maxZoom: 20,
+    id: "night",
+    label: "شب",
+    group: "osm",
+    url: OSM_TILES,
+    subdomains: ["a", "b", "c"],
+    attribution: OSM_ATTRIBUTION,
+    maxZoom: 19,
+    className: "jm-tiles-night",
+    swatch: "#2B2622",
   },
 ];
 
-export const DEFAULT_STYLE_ID = "osm";
-export const MAP_STYLE_STORAGE_KEY = "jaeiro_map_style";
+export const DEFAULT_STYLE_ID = "jaeiro";
+// v2: the default changed to the warm style, so earlier saved choices start fresh.
+export const MAP_STYLE_STORAGE_KEY = "jaeiro_map_style_v2";
 
 export function getMapStyle(id: string | null | undefined): MapStyle {
   return MAP_STYLES.find((s) => s.id === id) ?? MAP_STYLES.find((s) => s.id === DEFAULT_STYLE_ID)!;

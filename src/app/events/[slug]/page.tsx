@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { HeroCover } from "@/components/layout/HeroCover";
+import { simpleCover } from "@/lib/art";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusPill } from "@/components/ui/Tag";
@@ -73,23 +75,12 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="pb-8">
       {/* COVER */}
-      <section className="relative aspect-[16/9] w-full overflow-hidden bg-ink-100 sm:aspect-[21/9]">
-        {event.cover_media?.url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={event.cover_media.url} alt={event.title} className="size-full object-cover" />
-        ) : (
-          <div className="flex size-full items-center justify-center bg-gradient-to-br from-sky-100 to-brand-100 text-7xl">
-            {emoji[event.event_type] ?? "🎟️"}
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-        <div className="container-app absolute inset-x-0 bottom-0 pb-5 text-white">
+      <HeroCover cover={simpleCover(event.slug, event.cover_media?.url, "event")} alt={event.title}>
           <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-ink-800 backdrop-blur">
             {emoji[event.event_type]} {typeLabel}
           </span>
-          <h1 className="mt-2 text-2xl font-extrabold drop-shadow sm:text-4xl">{event.title}</h1>
-        </div>
-      </section>
+          <h1 className="mt-2 text-2xl font-black text-white drop-shadow sm:text-4xl">{event.title}</h1>
+      </HeroCover>
 
       <div className="container-app grid gap-8 py-6 lg:grid-cols-3">
         {/* MAIN */}

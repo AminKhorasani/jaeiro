@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Select, Textarea } from "@/components/ui/form";
 import { reportReasonLabels } from "@/lib/labels";
 import { cn } from "@/lib/cn";
+import { Icon } from "@/components/ui/Icon";
 
 const reasonsByEntity: Record<string, string[]> = {
   vendor: ["wrong_info", "closed_place", "wrong_address", "wrong_tag", "inappropriate_content"],
@@ -55,8 +56,9 @@ export function ReportButton({
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className={cn("text-sm text-ink-400 hover:text-danger", className)}>
-        ⚑ {label}
+      <button onClick={() => setOpen(true)} className={cn("inline-flex items-center gap-1 text-sm text-ink-400 transition hover:text-danger", className)}>
+        <Icon name="flag" className="size-4" />
+        {label}
       </button>
       <Modal
         open={open}

@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/states";
 import { buttonClasses } from "@/components/ui/Button";
 import { vendorTypeLabels, vendorTypeEmoji } from "@/lib/labels";
 import { toFaDigits } from "@/lib/format";
+import { cn } from "@/lib/cn";
 
 export type MapFilters = {
   type: string | null;
@@ -37,6 +38,8 @@ export function MapClient({ pins, filters }: { pins: MapPin[]; filters: MapFilte
 
   // Client-side area filter (drawn on the map) — narrows our own DB pins, no map API.
   const [area, setArea] = React.useState<AreaPolygon | null>(null);
+  // Two-way highlight: hovering a card lifts its sticker on the map, and vice versa.
+  const [activeId, setActiveId] = React.useState<string | null>(null);
   const listPins = React.useMemo(() => (area ? pins.filter((p) => pinInPolygon(p, area)) : pins), [pins, area]);
 
   const hasFilters =
@@ -142,7 +145,7 @@ export function MapClient({ pins, filters }: { pins: MapPin[]; filters: MapFilte
       ) : (
         <div className="grid gap-5 lg:grid-cols-5">
           <div className="lg:col-span-3 lg:sticky lg:top-[8.5rem] lg:h-[calc(100vh-10rem)]">
-            <MapView pins={pins} onAreaChange={setArea} />
+            <MapView pins={pins} onAreaChange={setArea} activeId={activeId} onHoverPin={setActiveId} />
           </div>
           <div className="lg:col-span-2 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto lg:pe-1 no-scrollbar">
             {listPins.length === 0 ? (
@@ -150,10 +153,18 @@ export function MapClient({ pins, filters }: { pins: MapPin[]; filters: MapFilte
                 توی محدوده‌ای که کشیدی جایی نیست. محدوده رو بزرگ‌تر کن یا پاکش کن.
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 {listPins.map((p) => (
-                  <VendorCard
+                  <div
                     key={p.id}
+                    onMouseEnter={() => setActiveId(p.id)}
+                    onMouseLeave={() => setActiveId((cur) => (cur === p.id ? null : cur))}
+                    className={cn(
+                      "rounded-[1.4rem] transition duration-300",
+                      activeId === p.id && "ring-2 ring-brand-400 ring-offset-2 ring-offset-canvas",
+                    )}
+                  >
+                  <VendorCard
                     vendor={{
                       slug: p.slug,
                       name: p.name,
@@ -165,6 +176,7 @@ export function MapClient({ pins, filters }: { pins: MapPin[]; filters: MapFilte
                     }}
                     compact
                   />
+                  </div>
                 ))}
               </div>
             )}

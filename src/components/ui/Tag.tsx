@@ -21,7 +21,7 @@ export function Tag({
       )}
       {...props}
     >
-      {icon}
+      {icon != null && <span aria-hidden className="shrink-0 leading-none">{icon}</span>}
       {children}
     </span>
   );

@@ -88,7 +88,11 @@ Caveat, stated plainly: anonymous chatbot prompts are scoped by a client-supplie
 
 **Implemented:** vendor markers from our own DB (brand teardrop `divIcon`, no marker image assets), popup vendor cards, auto `fitBounds` on filter change, fullscreen mode, a base-style switcher persisted to `localStorage`, and a Divar-style freehand lasso (pointer events, mouse/touch/pen) that filters pins with a client-side ray-casting point-in-polygon test.
 
-**Tile policy (approved MVP decision):** free, **keyless** raster tiles only — OpenStreetMap (default) plus three Carto styles. **No Google tiles**, no paid map API, no map key. The Google tile styles that previously shipped were removed in `fix(map): remove Google tiles and default to OpenStreetMap`.
+**Tile policy (approved MVP decision):** free, **keyless** raster tiles only — OpenStreetMap. **No Google tiles**, no paid map API, no map key. The Google tile styles that previously shipped were removed in `fix(map): remove Google tiles and default to OpenStreetMap`.
+
+> Updated 2026-12: the three **Carto styles were removed** — `basemaps.cartocdn.com` now returns an "API KEY REQUIRED" tile without a key, so they had silently broken. All four styles are now OSM tiles: the default «گرم جایی‌رو» and «شب» are the same OSM tiles re-coloured with CSS filters (`.jm-tiles-warm` / `.jm-tiles-night` in `globals.css`); «ملایم» is OSM France's HOT style. Esri basemaps were tested and work keyless, but their terms for commercial apps are unclear, so they were not adopted.
+
+**Markers (2026-12):** "photo stickers" instead of pins — a tilted white-framed thumbnail of the place (`/photos/vendors/<slug>-sm.jpg`), tinted by vendor type (`TYPE_COLOR` in `lib/art.ts`), with its rating and an exact-location dot; shrinks below zoom 13. Marker HTML is built as a string, so vendor names are HTML-escaped there. Hovering a card in the `/map` list highlights its sticker and vice versa. Custom glass zoom/"near me" controls (browser Geolocation API only) and a type legend.
 
 **Explicitly not used:** geocoding, reverse geocoding, and routing services. Vendor coordinates come only from `vendors.latitude/longitude`; "directions" is a plain external navigation URL built from lat/lng and handed to the user's device — not an API call.
 
@@ -99,12 +103,22 @@ Caveat, stated plainly: anonymous chatbot prompts are scoped by a client-supplie
 > Updated 2026-08 — both were served from foreign hosts that are unreliable on Iranian networks, i.e. for our actual users.
 
 - Hero/cover images use `media_assets` (per schema). The seed now points at **local brand SVG placeholders** under `/public/placeholders/` (~800 bytes each, one per vendor type plus collection/event) instead of `picsum.photos`.
+- **Photos (2026-12):** seeded vendors, events and collections, the home hero slider and the occasion tiles use **self-hosted Unsplash photos** under `/public/photos/` (~7.7 MB, progressive JPEG; vendor photos also have a 240px `-sm.jpg` for map markers). They are **representative mood images, not photos of the actual venues** — replace them with real venue photos before launch. Sources: `public/photos/CREDITS.md`. `prisma/seed.ts` uses a photo when `public/photos/<folder>/<slug>.jpg` exists; `npm run db:photos` (`prisma/apply-photos.ts`) points an existing database at them without wiping it, and never overwrites a non-placeholder image.
 - `images.unoptimized` is still set, so no image optimization pipeline or remote-domain allowlist is used. The previous `remotePatterns: [{ hostname: "**" }]` was dead config under that setting **and** would have become an open image proxy the moment optimization was enabled — removed. Reinstate it as an explicit allowlist if optimization is ever turned on.
 - **Vazirmatn is self-hosted**: one 111 KB variable file (weights 100–900) at `/public/fonts/vazirmatn-variable.woff2`, declared with `@font-face` + `font-display: swap` and preloaded from `layout.tsx`. This replaced a jsDelivr `@import` that would silently drop the whole UI to Tahoma whenever the CDN was unreachable. License: SIL OFL 1.1.
 
 ## 8b. Discovery (added 2026-08)
 
 `/vendors` is the browse surface: free-text search (name, description, neighborhood, address, tag names via `ILIKE`), facet filters (type, tag, neighborhood, active event), four sort orders, and pagination at 24/page. All state lives in the URL, so results are shareable and back-button friendly, and filtering happens server-side. Facets come from `getFilterFacets()` — real data, not a hardcoded list. The header carries a search box (desktop) and a search link (mobile).
+
+## 8c. Home map hero (added 2026-12)
+
+The home page opens on a live "Tehran at night" map (`app/_home/MapHero.tsx` + `HeroMap.tsx`), inspired by map-first discovery products but in Jaeiro's own identity: espresso-dark OSM tiles (`.jm-tiles-night`), every place a glowing ember, and the places matching the current mood rendered as the **pizza slice cut out of the «ج» logo**. A mood dock (bespoke `OccasionIcon`s + counts) and a free-text "wish" search sit over the map; the search's send button is the logo glyph, whose slice lifts once there is text.
+
+- Wishes are understood **client-side against our own tag vocabulary** (`lib/occasions.ts` → `parseWish` / `matchVendors`): «یه کافه‌ی دنج برای دیت» → type `cafe` + tags `date`, `cozy`. Strict match first, then "most tags in common", so a wish never lands on an empty map. Anything it cannot place goes to `/vendors?q=` (ILIKE search). No AI and nothing is stored — the chatbot waitlist is unaffected.
+- The opening mood follows the time of day in Tehran (server-decided, no hydration flicker).
+- Data: `getHeroVendors()` (all mappable active vendors + tag slugs). The map does not hijack page scroll (wheel zoom off; drag off on touch devices).
+- The previous photo slider lives on below the hero as `MomentsSlider`; the photo occasion tiles were removed (the dock replaces them).
 
 ## 9. Build/tooling notes (environment-specific)
 

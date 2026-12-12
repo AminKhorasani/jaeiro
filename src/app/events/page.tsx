@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/layout/PageHero";
 import Link from "next/link";
 import { EventCard } from "@/components/cards/EventCard";
 import { Tag } from "@/components/ui/Tag";
@@ -42,10 +43,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="container-app py-6">
-      <header className="mb-4">
-        <h1 className="text-2xl font-extrabold text-ink-900">🎟️ ایونت‌ها</h1>
-        <p className="mt-1 text-sm text-ink-500">ببین این روزها کجا چه خبره و جای بعدی‌ت رو پیدا کن.</p>
-      </header>
+      <PageHero title="ایونت‌ها" subtitle="ببین این روزها کجا چه خبره و جای بعدی‌ت رو پیدا کن." illustration="ticket" />
 
       {/* TYPE FILTER */}
       <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0">

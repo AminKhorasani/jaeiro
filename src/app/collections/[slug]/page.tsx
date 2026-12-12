@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { HeroCover } from "@/components/layout/HeroCover";
+import { simpleCover } from "@/lib/art";
 import { notFound } from "next/navigation";
 import { VendorCard } from "@/components/cards/VendorCard";
 import { EmptyState } from "@/components/ui/states";
@@ -61,19 +63,10 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   return (
     <div className="pb-8">
       {/* COVER */}
-      <section className="relative aspect-[16/9] w-full overflow-hidden bg-ink-100 sm:aspect-[21/9]">
-        {collection.cover_media?.url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={collection.cover_media.url} alt={collection.title} className="size-full object-cover" />
-        ) : (
-          <div className="size-full bg-gradient-to-br from-brand-400 to-brand-600" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-        <div className="container-app absolute inset-x-0 bottom-0 pb-5 text-white">
-          <h1 className="text-2xl font-extrabold drop-shadow sm:text-4xl">{collection.title}</h1>
+      <HeroCover cover={simpleCover(collection.slug, collection.cover_media?.url, "collection")} alt={collection.title}>
+          <h1 className="text-2xl font-black text-white drop-shadow sm:text-4xl">{collection.title}</h1>
           <p className="mt-1 text-sm text-white/85">{toFaDigits(collection.vendors_count)} جا</p>
-        </div>
-      </section>
+      </HeroCover>
 
       <div className="container-app space-y-6 py-6">
         {collection.description && <p className="leading-8 text-ink-700">{collection.description}</p>}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/layout/PageHero";
 import { CollectionCard } from "@/components/cards/CollectionCard";
 import { EmptyState } from "@/components/ui/states";
 import { prisma } from "@/lib/prisma";
@@ -26,12 +27,11 @@ export default async function CollectionsPage() {
 
   return (
     <div className="container-app py-6">
-      <header className="mb-5">
-        <h1 className="text-2xl font-extrabold text-ink-900">📚 کالکشن‌ها</h1>
-        <p className="mt-1 text-sm text-ink-500">
-          مجموعه‌های دست‌چین‌شده برای هر حال‌وهوا و مناسبت — از کافه‌های دنج کار تا جاهای خوب دیت.
-        </p>
-      </header>
+      <PageHero
+        title="کالکشن‌ها"
+        subtitle="مجموعه‌های دست‌چین‌شده برای هر حال‌وهوا و مناسبت — از کافه‌های دنج کار تا جاهای خوب دیت."
+        illustration="collection"
+      />
 
       {collections.length === 0 ? (
         <EmptyState

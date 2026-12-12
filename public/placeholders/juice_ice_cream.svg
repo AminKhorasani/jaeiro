@@ -1,16 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Jaeiro placeholder">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#FFF5EC"/>
-      <stop offset="100%" stop-color="#FFFFFF"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="600" fill="url(#g)"/>
-  <g opacity="0.10" fill="#F4A62A">
-    <circle cx="120" cy="110" r="70"/>
-    <circle cx="700" cy="500" r="95"/>
-    <circle cx="660" cy="90" r="40"/>
-  </g>
-  <text x="400" y="330" font-size="150" text-anchor="middle" dominant-baseline="middle">🍦</text>
-  <text x="400" y="452" font-size="30" text-anchor="middle" fill="#F4A62A" font-family="Vazirmatn, Tahoma, Arial, sans-serif" font-weight="700" opacity="0.75">جایی‌رو</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="آبمیوه و بستنی — جایی‌رو">
+<style>
+.f,.b,.s,.t,.w,.p,.r,.d,.l{transform-box:fill-box;transform-origin:center}
+.f{animation:f 5s ease-in-out infinite}
+.b{animation:b 3.4s ease-in-out infinite}
+.s{animation:s 2.8s ease-out infinite}
+.t{animation:t 2.6s ease-in-out infinite}
+.w{animation:w 3s ease-in-out infinite}
+.p{animation:p 2.4s ease-out infinite}
+.r{animation:r 22s linear infinite}
+.d{animation:d 4s linear infinite}
+.l{transform-origin:50% 100%;animation:l 4s cubic-bezier(.3,.7,.3,1) infinite}
+.k2{animation-delay:.6s}.k3{animation-delay:1.2s}.k4{animation-delay:1.8s}.k5{animation-delay:2.4s}
+@keyframes f{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes b{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-4deg)}}
+@keyframes s{0%{transform:translateY(14px) scaleY(.8);opacity:0}35%{opacity:.85}100%{transform:translateY(-30px) scaleY(1.1);opacity:0}}
+@keyframes t{0%,100%{transform:scale(.55);opacity:.3}50%{transform:scale(1);opacity:1}}
+@keyframes w{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes p{0%{transform:scale(.7);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+@keyframes r{to{transform:rotate(360deg)}}
+@keyframes d{0%{transform:translateY(-60px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(330px) rotate(260deg);opacity:0}}
+@keyframes l{0%,60%,100%{transform:translateY(0) rotate(0)}72%{transform:translateY(-34px) rotate(-8deg)}86%{transform:translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0E7"/><stop offset="1" stop-color="#FFF9F2"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#F2620E" opacity=".10"/></pattern>
+</defs>
+<g transform="translate(400 300)"><g class="r"><circle r="250" fill="none" stroke="#FFC09A" stroke-width="2" stroke-dasharray="4 14" opacity=".7"/></g></g>
+<circle cx="400" cy="300" r="205" fill="#fff" opacity=".6"/>
+<circle cx="400" cy="300" r="165" fill="#FFF0E7"/>
+
+<ellipse cx="400" cy="460" rx="200" ry="20" fill="#1F1F1F" opacity=".07"/>
+<g transform="translate(320 300)">
+  <path d="M-58-6h116L0 160Z" fill="#F4A62A"/>
+  <path d="M-40 14l70 40M-48 44l60 34M40 14l-62 80M-14 14l40 24" stroke="#B94104" stroke-width="4" opacity=".4"/>
+  <circle cx="-30" cy="-34" r="50" fill="#FF9E67"/>
+  <circle cx="34" cy="-34" r="50" fill="#fff" stroke="#E8D8C2" stroke-width="3"/>
+  <circle cx="2" cy="-86" r="52" fill="#FF7E37"/>
+  <path d="M-46-70c10 22 30 26 48 10M-70-20c14 18 40 14 50 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".45"/>
+  <g transform="translate(4 -146)"><g class="b"><circle r="20" fill="#D84C3E"/><circle cx="-6" cy="-6" r="6" fill="#fff" opacity=".4"/><path d="M0-18c4-20 18-30 30-32" stroke="#3F8F5B" stroke-width="5" fill="none" stroke-linecap="round"/></g></g>
+</g>
+<g transform="translate(520 300)">
+  <g class="w k3" style="transform-origin:50% 100%"><rect x="6" y="-170" width="12" height="150" rx="6" fill="#C86A4A" transform="rotate(12)"/></g>
+  <path d="M-62-70h124l-14 180a14 14 0 0 1-14 12h-68a14 14 0 0 1-14-12Z" fill="#fff" opacity=".85" stroke="#E8D8C2" stroke-width="3"/>
+  <path d="M-56-30h112l-10 136a10 10 0 0 1-10 9h-72a10 10 0 0 1-10-9Z" fill="#FF7E37"/>
+  <g fill="#fff" opacity=".7"><circle class="t" cx="-20" cy="40" r="7"/><circle class="t k2" cx="18" cy="70" r="5"/><circle class="t k4" cx="10" cy="10" r="6"/></g>
+  <g transform="translate(60 -70)"><circle r="40" fill="#F4A62A"/><circle r="31" fill="#FFD36B"/><g stroke="#F4A62A" stroke-width="4"><path d="M0-31V31M-31 0H31M-22-22l44 44M22-22l-44 44"/></g></g>
+</g>
+<g transform="translate(200 170) scale(1.0)"><path class="t " d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#F4A62A"/></g><g transform="translate(640 470) scale(0.8)"><path class="t k3" d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#FF7E37"/></g><g transform="translate(210 450) scale(0.7)"><path class="t k5" d="M0-16C2-5 5-2 16 0 5 2 2 5 0 16-2 5-5 2-16 0-5-2-2-5 0-16Z" fill="#F4A62A"/></g>
+
 </svg>

@@ -13,19 +13,30 @@ export type UserRankData = {
   badges?: string[];
 };
 
-const medal = (rank: number) => (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null);
+/** Top-3 get a medal disc (gold / silver / bronze from the brand's warm range). */
+const medalClass: Record<number, string> = {
+  1: "bg-gradient-to-br from-[#FFD36B] to-warning text-[#6B3D00] ring-[#FFE7A8]",
+  2: "bg-gradient-to-br from-ink-100 to-ink-300 text-ink-700 ring-ink-100",
+  3: "bg-gradient-to-br from-brand-200 to-accent text-white ring-brand-100",
+};
 
 export function UserRankCard({ user, rank }: { user: UserRankData; rank: number }) {
-  const m = medal(rank);
   return (
     <Link
       href={`/users/${user.id}`}
       className={cn(
-        "flex items-center gap-3 rounded-lg border p-3 transition hover:bg-ink-50",
-        rank <= 3 ? "border-brand-200 bg-brand-50/40" : "border-ink-100 bg-white",
+        "group flex items-center gap-3 rounded-2xl border p-3 transition duration-300 hover:-translate-y-0.5 hover:shadow-card",
+        rank <= 3 ? "border-brand-200/70 bg-gradient-to-l from-brand-50/70 to-white" : "border-ink-200/70 bg-white",
       )}
     >
-      <div className="w-7 shrink-0 text-center text-lg font-bold text-ink-500">{m ?? toFaDigits(rank)}</div>
+      <div
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold tnum",
+          medalClass[rank] ? cn("shadow-sm ring-2", medalClass[rank]) : "text-ink-400",
+        )}
+      >
+        {toFaDigits(rank)}
+      </div>
       <Avatar name={user.display_name} size={44} />
       <div className="min-w-0 flex-1">
         <div className="truncate font-semibold text-ink-800">{user.display_name ?? "کاربر جایی‌رو"}</div>
