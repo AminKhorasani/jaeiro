@@ -16,7 +16,7 @@ export async function Header() {
       <div className="container-app flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-5">
           <Link href="/" aria-label="جایی‌رو — خانه" className="flex items-center">
-            <Logo size={38} responsive textClassName="text-xl" />
+            <Logo size={48} responsive textClassName="text-[1.7rem] font-black" />
           </Link>
           <NavLinks />
         </div>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type L from "leaflet";
 import { Icon } from "@/components/ui/Icon";
 import { LogoGlyph } from "@/components/brand/Logo";
+import { LogoLoader } from "@/components/brand/LogoLoader";
 import { OccasionIcon } from "@/components/illustrations/OccasionIcon";
 import type { Phase } from "@/components/illustrations/HeroScene";
 import { pointInPolygon, type AreaPolygon } from "@/components/map/types";
@@ -38,11 +39,8 @@ import { cn } from "@/lib/cn";
 
 const HeroMap = dynamic(() => import("./HeroMap"), {
   ssr: false,
-  loading: () => (
-    <div className="flex size-full items-center justify-center bg-[#16100b]">
-      <LogoGlyph animate="loop" className="h-14 w-auto opacity-80" title="در حال بارگذاری نقشه" />
-    </div>
-  ),
+  // The animated logo is an overlay in MapHero (it must finish its cycle), not this fallback.
+  loading: () => <div className="size-full bg-[#16100b]" />,
 });
 
 /** Category to open on, by time of day in Tehran (server-decided → no hydration flicker). */
@@ -184,6 +182,27 @@ export function MapHero({
   const [drawMode, setDrawMode] = React.useState(false);
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
   const [map, setMap] = React.useState<L.Map | null>(null);
+
+  /* ── intro loader: the logo animation always finishes a full cycle before the map shows ── */
+  const mapReadyRef = React.useRef(false);
+  mapReadyRef.current = map !== null;
+  const [loaderHiding, setLoaderHiding] = React.useState(false);
+  const [loaderGone, setLoaderGone] = React.useState(false);
+  const revealed = loaderGone || loaderHiding;
+  // Called at the end of every animation cycle (the slice is back in the «ج»): leave only
+  // there, and only once the map is ready, so the animation is never cut mid-motion.
+  const onLoaderCycle = React.useCallback((e: React.AnimationEvent) => {
+    if (e.animationName === "jl-slice" && mapReadyRef.current) setLoaderHiding(true);
+  }, []);
+  React.useEffect(() => {
+    // Reduced motion: there is no cycle to wait for — reveal as soon as the map is ready.
+    if (map && window.matchMedia("(prefers-reduced-motion: reduce)").matches) setLoaderHiding(true);
+  }, [map]);
+  React.useEffect(() => {
+    // Safety net: never trap the visitor behind the loader if the map fails to load.
+    const t = window.setTimeout(() => setLoaderHiding(true), 12000);
+    return () => window.clearTimeout(t);
+  }, []);
   const [locating, setLocating] = React.useState(false);
   const [toast, setToast] = React.useState<string | null>(null);
   const rotating = useRotating(WISHES);
@@ -401,6 +420,7 @@ export function MapHero({
             dockSpace={fullscreen ? 250 : 230}
             frameKey={frameKey}
             onMap={setMap}
+            revealed={revealed}
           />
 
           {/* depth: vignette + fade into the headline band (embedded only) */}
@@ -600,6 +620,22 @@ export function MapHero({
               </form>
             </div>
           </div>
+
+          {/* ───────── INTRO LOADER (over everything in the stage until its cycle ends) ───────── */}
+          {!loaderGone && (
+            <div
+              className={cn(
+                "absolute inset-0 z-[1100] flex items-center justify-center bg-[#16100b] transition-opacity duration-500 ease-out",
+                loaderHiding ? "pointer-events-none opacity-0" : "opacity-100",
+              )}
+              onAnimationIteration={onLoaderCycle}
+              onTransitionEnd={(e) => {
+                if (e.target === e.currentTarget && loaderHiding) setLoaderGone(true);
+              }}
+            >
+              <LogoLoader label="نقشه‌ی تهران داره باز می‌شه" />
+            </div>
+          )}
         </div>
       </div>
 

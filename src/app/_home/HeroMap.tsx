@@ -169,6 +169,7 @@ export default function HeroMap({
   dockSpace,
   frameKey,
   onMap,
+  revealed,
 }: {
   vendors: HeroVendor[];
   /** null = no filter: every place is a soft ember. */
@@ -184,6 +185,8 @@ export default function HeroMap({
   /** Changes whenever the map should re-frame (filter / area change). */
   frameKey: string;
   onMap: (map: L.Map) => void;
+  /** False while the intro loader covers the map: pins wait, then play their entry. */
+  revealed: boolean;
 }) {
   const style = getMapStyle("night");
   const litSet = React.useMemo(() => new Set(litIds ?? []), [litIds]);
@@ -231,6 +234,10 @@ export default function HeroMap({
       else m.dragging.enable();
     }
   }, [fullscreen, touch]);
+
+  React.useEffect(() => {
+    map.current?.getContainer().classList.toggle("jh-revealed", revealed);
+  }, [revealed, ready]);
 
   const framePoints = React.useMemo(() => {
     const list = litIds !== null && litSet.size ? vendors.filter((v) => litSet.has(v.id)) : vendors;

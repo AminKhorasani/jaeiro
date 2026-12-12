@@ -271,7 +271,9 @@
 /* ---- Home map hero (app/_home/HeroMap.tsx) ---- */
 /* One marker, two states: an ember dot, and the logo's pizza slice. Classes on .jh-pin
    switch between them with transitions, so places light up / go dark instead of popping. */
-.jh-pin { position: relative; width: 34px; height: 44px; animation: jh-in .6s cubic-bezier(.2,.9,.25,1.2) both; animation-delay: var(--i, 0ms); }
+.jh-pin { position: relative; width: 34px; height: 44px; opacity: 0; }
+/* pins pop in only once the intro loader has left (.jh-revealed on the map container) */
+.jh-revealed .jh-pin { opacity: 1; animation: jh-in .6s cubic-bezier(.2,.9,.25,1.2) both; animation-delay: var(--i, 0ms); }
 @keyframes jh-in { from { opacity: 0; transform: scale(.4) } to { opacity: 1; transform: none } }
 
 /* ember (default) */
@@ -319,3 +321,28 @@
 
 /* place card enters from above */
 .jh-card { animation: j-fade-up .4s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ---- LogoLoader (components/brand/LogoLoader.tsx) ---- */
+/* One 3s cycle: pull the slice out → toss & spin → drop back with squash → settle. */
+.jl-slice, .jl-body, .jl-spark, .jl-topping { transform-box: fill-box; }
+.jl-slice { transform-origin: center; animation: jl-slice 3s cubic-bezier(.45,.05,.35,1) infinite; filter: drop-shadow(0 14px 18px rgba(0,0,0,.35)); }
+@keyframes jl-slice {
+  0%, 10%  { transform: translate(0, 0) rotate(0deg) scale(1); }
+  26%      { transform: translate(-55%, -55%) rotate(-28deg) scale(1.06); }
+  52%      { transform: translate(-75%, -95%) rotate(-360deg) scale(1.12); }
+  74%      { transform: translate(-30%, -35%) rotate(-372deg) scale(1.04); }
+  84%      { transform: translate(3%, 4%) rotate(-360deg) scale(1.08, .9); }
+  92%      { transform: translate(-1%, -2%) rotate(-361deg) scale(.98, 1.03); }
+  100%     { transform: translate(0, 0) rotate(-360deg) scale(1); }
+}
+.jl-topping { opacity: 0; animation: jl-topping 3s ease-in-out infinite; }
+@keyframes jl-topping { 0%, 14% { opacity: 0 } 24%, 72% { opacity: 1 } 82%, 100% { opacity: 0 } }
+.jl-body { transform-origin: 50% 100%; animation: jl-body 3s ease-in-out infinite; }
+@keyframes jl-body { 0%, 80% { transform: none } 85% { transform: scale(1.03, .96) } 91% { transform: scale(.99, 1.02) } 100% { transform: none } }
+.jl-spark { opacity: 0; transform-origin: center; animation: 3s cubic-bezier(.2,.8,.3,1) infinite; }
+.jl-spark-1 { animation-name: jl-spark-1 } .jl-spark-2 { animation-name: jl-spark-2 } .jl-spark-3 { animation-name: jl-spark-3 }
+@keyframes jl-spark-1 { 0%, 14% { opacity: 0; transform: none } 20% { opacity: 1 } 40% { opacity: 0; transform: translate(-160%, -320%) scale(.4) } 100% { opacity: 0 } }
+@keyframes jl-spark-2 { 0%, 16% { opacity: 0; transform: none } 22% { opacity: 1 } 42% { opacity: 0; transform: translate(240%, -380%) scale(.3) } 100% { opacity: 0 } }
+@keyframes jl-spark-3 { 0%, 15% { opacity: 0; transform: none } 21% { opacity: 1 } 40% { opacity: 0; transform: translate(-380%, -60%) scale(.3) } 100% { opacity: 0 } }
+.jl-halo { background: radial-gradient(closest-side, rgba(242, 98, 14, .38), rgba(242, 98, 14, .12) 55%, transparent 75%); animation: jl-halo 3s ease-in-out infinite; }
+@keyframes jl-halo { 0%, 100% { transform: scale(.85); opacity: .7 } 50% { transform: scale(1.1); opacity: 1 } }
