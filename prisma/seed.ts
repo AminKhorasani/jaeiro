@@ -8,6 +8,9 @@
  */
 import { PrismaClient, Prisma } from "@prisma/client";
 
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+
 const prisma = new PrismaClient();
 
 /**
@@ -18,6 +21,14 @@ const prisma = new PrismaClient();
  */
 const img = (kind: "restaurant" | "cafe" | "fast_food" | "juice_ice_cream" | "collection" | "event" | "generic") =>
   `/placeholders/${kind}.svg`;
+
+/**
+ * Self-hosted mood photos (public/photos/<folder>/<slug>.jpg, see public/photos/CREDITS.md).
+ * Falls back to the illustrated placeholder when no photo exists for a slug.
+ * These are representative Unsplash images, not photos of the actual venues.
+ */
+const photoOr = (folder: "vendors" | "events" | "collections", slug: string, fallback: string) =>
+  existsSync(join(process.cwd(), "public", "photos", folder, `${slug}.jpg`)) ? `/photos/${folder}/${slug}.jpg` : fallback;
 const pick = <T>(arr: T[], i: number) => arr[i % arr.length];
 
 async function wipe() {
@@ -252,7 +263,7 @@ async function main() {
 
     // hero media
     const media = await prisma.mediaAsset.create({
-      data: { owner_type: "vendor", owner_id: vendor.id, url: img(v.type), alt: v.name, uploaded_by: admin.id },
+      data: { owner_type: "vendor", owner_id: vendor.id, url: photoOr("vendors", v.slug, img(v.type)), alt: v.name, uploaded_by: admin.id },
     });
     await prisma.vendor.update({ where: { id: vendor.id }, data: { hero_media_id: media.id } });
 
@@ -293,7 +304,7 @@ async function main() {
       },
     });
     const cover = await prisma.mediaAsset.create({
-      data: { owner_type: "collection", owner_id: col.id, url: img("collection"), alt: c.title, uploaded_by: admin.id },
+      data: { owner_type: "collection", owner_id: col.id, url: photoOr("collections", c.slug, img("collection")), alt: c.title, uploaded_by: admin.id },
     });
     await prisma.collection.update({ where: { id: col.id }, data: { cover_media_id: cover.id } });
   }
@@ -332,7 +343,7 @@ async function main() {
     });
     eventIds.push(ev.id);
     const cover = await prisma.mediaAsset.create({
-      data: { owner_type: "event", owner_id: ev.id, url: img("event"), alt: e.title, uploaded_by: admin.id },
+      data: { owner_type: "event", owner_id: ev.id, url: photoOr("events", e.slug, img("event")), alt: e.title, uploaded_by: admin.id },
     });
     await prisma.event.update({ where: { id: ev.id }, data: { cover_media_id: cover.id } });
   }
