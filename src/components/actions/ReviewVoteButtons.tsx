@@ -71,7 +71,7 @@ export function ReviewVoteButtons({
         disabled={!canVote || busy}
         className={cn(
           "chip px-2.5 py-1",
-          vote === "not_helpful" ? "border-danger bg-red-50 text-danger" : "border-ink-200 text-ink-600",
+          vote === "not_helpful" ? "border-danger bg-red-50 dark:bg-red-950/40 text-danger" : "border-ink-200 text-ink-600",
           !canVote && "opacity-50",
         )}
       >

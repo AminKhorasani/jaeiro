@@ -66,7 +66,7 @@ export function VendorActions({
 
   const btn =
     "chip justify-center gap-1.5 whitespace-nowrap px-1.5 py-2.5 text-[13px] font-semibold transition duration-200 active:scale-[0.97] disabled:opacity-70 sm:px-3 sm:text-sm";
-  const off = "border-ink-200 bg-white text-ink-700 hover:border-brand-300 hover:text-brand-700";
+  const off = "border-ink-200 bg-surface text-ink-700 hover:border-brand-300 hover:text-brand-700";
   return (
     <div className={cn("gap-2", layout === "row" ? "grid grid-cols-3" : "flex flex-col")}>
       <button

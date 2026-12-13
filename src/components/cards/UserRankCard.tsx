@@ -26,7 +26,7 @@ export function UserRankCard({ user, rank }: { user: UserRankData; rank: number 
       href={`/users/${user.id}`}
       className={cn(
         "group flex items-center gap-3 rounded-2xl border p-3 transition duration-300 hover:-translate-y-0.5 hover:shadow-card",
-        rank <= 3 ? "border-brand-200/70 bg-gradient-to-l from-brand-50/70 to-white" : "border-ink-200/70 bg-white",
+        rank <= 3 ? "border-brand-200/70 bg-gradient-to-l from-brand-50/70 to-surface" : "border-ink-200/70 bg-surface",
       )}
     >
       <div

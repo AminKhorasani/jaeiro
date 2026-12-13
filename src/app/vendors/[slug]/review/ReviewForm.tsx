@@ -213,7 +213,7 @@ export function ReviewForm({
 
       {/* 5) Submit */}
       <section className="space-y-3">
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
           {isEdit
             ? "⏳ اگه امتیاز، متن یا نوع تجربه‌ت رو عوض کنی، دوباره بررسی می‌شه و تا تأیید مجدد نمایش داده نمی‌شه."
             : "⏳ تجربه‌ت بعد از تأیید ادمین برای بقیه نمایش داده می‌شه. ممنون که تجربه‌ت رو ثبت می‌کنی 🙏"}

@@ -15,7 +15,7 @@ export function Tag({
         "chip",
         active
           ? "border-brand-500 bg-brand-50 text-brand-700"
-          : "border-ink-200 bg-white text-ink-600 hover:border-ink-300",
+          : "border-ink-200 bg-surface text-ink-600 hover:border-ink-300",
         props.onClick && "cursor-pointer",
         className,
       )}
@@ -31,8 +31,8 @@ type Tone = "neutral" | "success" | "warning" | "danger" | "info" | "brand";
 const tones: Record<Tone, string> = {
   neutral: "bg-ink-100 text-ink-600",
   success: "bg-leaf-50 text-leaf-700",
-  warning: "bg-amber-50 text-amber-700",
-  danger: "bg-red-50 text-danger",
+  warning: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  danger: "bg-red-50 dark:bg-red-950/40 text-danger",
   info: "bg-sky-50 text-sky-600",
   brand: "bg-brand-50 text-brand-700",
 };

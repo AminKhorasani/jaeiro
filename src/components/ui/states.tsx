@@ -114,12 +114,12 @@ export function ErrorState({
   onRetry?: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-red-100 bg-red-50/50 px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-red-100 bg-red-50/50 dark:border-red-900/40 dark:bg-red-950/30 px-6 py-10 text-center">
       <Spot name="lost" className="mb-2 w-32" />
       <h3 className="font-bold text-ink-800">{title}</h3>
       <p className="mt-1 text-sm text-ink-500">{description}</p>
       {onRetry && (
-        <button onClick={onRetry} className="mt-4 rounded-lg bg-ink-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-900">
+        <button onClick={onRetry} className="mt-4 rounded-lg bg-night px-4 py-2 text-sm font-semibold text-white transition hover:bg-black">
           تلاش مجدد
         </button>
       )}

@@ -112,7 +112,7 @@ export function MomentsSlider({ initialPhase }: { initialPhase: Phase }) {
   const slide = SLIDES[index];
 
   return (
-    <section className="relative mx-auto max-w-[1480px] sm:px-4" aria-roledescription="carousel" aria-label="لحظه‌هایی برای رفتن">
+    <section className="theme-light-vars relative mx-auto max-w-[1480px] sm:px-4" aria-roledescription="carousel" aria-label="لحظه‌هایی برای رفتن">
       <div
         className="relative h-[64svh] min-h-[460px] max-h-[640px] overflow-hidden bg-[#1f140c] sm:rounded-[2rem]"
         onMouseEnter={() => setHovered(true)}

@@ -123,6 +123,13 @@ The map lives **only** in the home hero (`app/_home/MapHero.tsx` overlay + `Hero
 - **Lasso «انتخاب روی نقشه»:** draws an area in place; lit = category ∩ area. «نزدیک من» uses the browser Geolocation API only.
 - Opening category follows Tehran time of day, or `?tag=` from the URL.
 
+## 8d. Light / dark theme (added 2026-12)
+
+- **Tokens are CSS variables.** `tailwind.config.ts` maps `ink`, `brand`, `leaf`, `sky`, `canvas`, `surface`, `surface-warm`, `muted` (and the card/pop shadows) to `rgb(var(--x) / <alpha-value>)`; the values live in `globals.css` under `:root` and `html[data-theme="dark"]`. Dark inverts the warm neutrals and sinks the soft brand tints, keeps the strong brand orange, and lifts orange/green text shades for contrast. Components keep using the same classes (`bg-surface`, `text-ink-900`, …) — **use `bg-surface`, not `bg-white`, for card surfaces**.
+- **Always-dark / always-light exceptions:** `night` (`#1F1812`) is a fixed colour for overlays on photos and toasts. `.theme-light-vars` pins the light values on sections designed to look the same in both themes (the map hero and the photo slider); hand-off gradients out of them use `.to-page-canvas`. Tailwind's default palette (amber/red notices) uses explicit `dark:` variants (`darkMode: ["selector", '[data-theme="dark"]']`).
+- **Choosing:** `ThemeToggle` (header + admin topbar). Until the visitor chooses, the site follows the OS (and live OS changes); a choice is stored in `localStorage["jaeiro-theme"]`. `THEME_INIT_SCRIPT` (`lib/theme.ts`) runs inline in `<head>` before paint, so there is no light flash. Switching uses a View Transition circular reveal from the button; instant under reduced motion or without support.
+- Changing `tailwind.config.ts` may need `rm -rf .next` and a dev-server restart — the webpack cache kept serving the old compiled colours.
+
 ## 9. Build/tooling notes (environment-specific)
 
 - The dev machine had a flaky npm registry; the first install left a **truncated `@next/swc-darwin-arm64`** native binary and a partially-stubbed `@prisma/client`. Both were reinstalled cleanly. If you hit weird type errors like *"Property 'review' does not exist on PrismaClient"*, run: `rm -rf node_modules/.prisma node_modules/@prisma/client && npm i @prisma/client && npx prisma generate`.

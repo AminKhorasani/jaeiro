@@ -20,7 +20,7 @@ function Items({ items, hidden }: { items: TickerItem[]; hidden?: boolean }) {
           <Link
             href={`/vendors/${it.vendor.slug}`}
             tabIndex={hidden ? -1 : undefined}
-            className="flex items-center gap-2 whitespace-nowrap rounded-full border border-ink-200/70 bg-white py-1 pe-3 ps-1 text-sm text-ink-600 transition hover:border-brand-300 hover:text-ink-900"
+            className="flex items-center gap-2 whitespace-nowrap rounded-full border border-ink-200/70 bg-surface py-1 pe-3 ps-1 text-sm text-ink-600 transition hover:border-brand-300 hover:text-ink-900"
           >
             <Avatar name={it.author} size={26} />
             <span className="font-semibold text-ink-800">{it.author ?? "کاربر جایی‌رو"}</span>

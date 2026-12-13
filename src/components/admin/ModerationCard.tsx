@@ -18,7 +18,7 @@ export function ModerationCard({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-xl border border-ink-100 bg-white p-4", className)}>
+    <div className={cn("rounded-xl border border-ink-100 bg-surface p-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="font-bold text-ink-900">{title}</div>

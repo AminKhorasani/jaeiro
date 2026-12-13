@@ -24,14 +24,14 @@ export function AdminTable<T>({
 }) {
   if (rows.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-ink-200 bg-white px-6 py-10 text-center text-sm text-ink-500">
+      <div className="rounded-lg border border-dashed border-ink-200 bg-surface px-6 py-10 text-center text-sm text-ink-500">
         {emptyLabel}
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-ink-100 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-ink-100 bg-surface">
       <table className="w-full min-w-[640px] border-collapse text-right text-sm">
         <thead>
           <tr className="border-b border-ink-100 bg-ink-50/60 text-xs text-ink-500">

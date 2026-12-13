@@ -35,7 +35,7 @@ export function EventCard({ event }: { event: EventCardData }) {
   return (
     <Link
       href={`/events/${event.slug}`}
-      className="group block rounded-[1.6rem] border border-ink-200/60 bg-white p-2 shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-pop"
+      className="group block rounded-[1.6rem] border border-ink-200/60 bg-surface p-2 shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-pop"
     >
       <div className={cn("relative aspect-[16/10] w-full overflow-hidden rounded-[1.15rem]", cover.tint)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -48,13 +48,13 @@ export function EventCard({ event }: { event: EventCardData }) {
           )}
           loading="lazy"
         />
-        <span className="absolute end-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-ink-700 shadow-sm backdrop-blur">
+        <span className="absolute end-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-semibold text-ink-700 shadow-sm backdrop-blur">
           <span aria-hidden>{emoji[event.event_type] ?? "🎟️"}</span>
           {eventTypeLabels[event.event_type] ?? event.event_type}
         </span>
         {/* calendar tile */}
         {when && (
-          <span className="absolute bottom-2.5 start-2.5 flex w-12 flex-col overflow-hidden rounded-xl bg-white text-center shadow-card ring-1 ring-ink-900/5">
+          <span className="absolute bottom-2.5 start-2.5 flex w-12 flex-col overflow-hidden rounded-xl bg-surface text-center shadow-card ring-1 ring-ink-900/5">
             <span className="bg-brand-500 py-0.5 text-[10px] font-bold text-white">{when.month}</span>
             <span className="py-0.5 text-lg font-extrabold leading-tight text-ink-900">{when.day}</span>
           </span>

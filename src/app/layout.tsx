@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { QuickActions } from "@/components/layout/QuickActions";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: {
@@ -31,15 +32,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F2620E",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F2620E" },
+    { media: "(prefers-color-scheme: dark)", color: "#130E0B" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fa" dir="rtl">
+    // suppressHydrationWarning: THEME_INIT_SCRIPT sets data-theme before React hydrates.
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
       <head>
+        {/* Apply the saved / OS theme before first paint — no light flash in dark mode. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* Self-hosted Vazirmatn: preload so the font is fetched in parallel with the
             stylesheet instead of being discovered only after CSS parses. */}
         <link

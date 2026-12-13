@@ -17,7 +17,7 @@ const perks: { icon: IconName; text: string }[] = [
 export default function LoginPage() {
   return (
     <div className="container-app flex min-h-[75vh] items-center justify-center py-10">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-[2rem] border border-ink-200/70 bg-white shadow-pop lg:grid-cols-2">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-[2rem] border border-ink-200/70 bg-surface shadow-pop lg:grid-cols-2">
         {/* brand panel */}
         <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-50 via-surface-warm to-brand-100 p-8 lg:flex">
           <div className="bg-dots pointer-events-none absolute inset-0 opacity-70" />
@@ -34,7 +34,7 @@ export default function LoginPage() {
                   className="flex animate-fade-up items-center gap-3 text-sm font-medium text-ink-700"
                   style={{ animationDelay: `${0.15 + i * 0.12}s` }}
                 >
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-surface text-brand-600 shadow-sm">
                     <Icon name={p.icon} className="size-[18px]" />
                   </span>
                   {p.text}

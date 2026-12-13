@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { roleLabels } from "@/lib/labels";
 import { LogoMark } from "@/components/brand/Logo";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 type NavItem = { href: string; label: string; icon: string; badge?: number };
 
@@ -94,7 +95,7 @@ export function AdminShell({ user, children }: { user: AdminUser; children: Reac
   return (
     <div className="min-h-screen bg-ink-50" dir="rtl">
       {/* Topbar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink-100 bg-white px-4">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink-100 bg-surface px-4">
         <div className="flex items-center gap-3">
           <button
             onClick={() => setDrawerOpen(true)}
@@ -109,6 +110,7 @@ export function AdminShell({ user, children }: { user: AdminUser; children: Reac
           </span>
         </div>
         <div className="flex items-center gap-3 text-sm">
+          <ThemeToggle />
           <span className="text-ink-700">
             {user.display_name || "ادمین"}{" "}
             <span className="text-ink-400">({roleLabels[user.role] ?? user.role})</span>
@@ -121,7 +123,7 @@ export function AdminShell({ user, children }: { user: AdminUser; children: Reac
 
       <div className="flex">
         {/* Desktop sidebar (right side, RTL) */}
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 border-l border-ink-100 bg-white lg:block">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 border-l border-ink-100 bg-surface lg:block">
           {sidebar}
         </aside>
 
@@ -129,7 +131,7 @@ export function AdminShell({ user, children }: { user: AdminUser; children: Reac
         {drawerOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
             <div className="absolute inset-0 bg-black/40" onClick={() => setDrawerOpen(false)} />
-            <aside className="absolute inset-y-0 right-0 w-72 bg-white shadow-pop">{sidebar}</aside>
+            <aside className="absolute inset-y-0 right-0 w-72 bg-surface shadow-pop">{sidebar}</aside>
           </div>
         )}
 

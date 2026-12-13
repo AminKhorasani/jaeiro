@@ -129,7 +129,7 @@ export function VendorForm({
         </div>
       </div>
 
-      <div className="rounded-xl border border-ink-100 bg-white p-5">
+      <div className="rounded-xl border border-ink-100 bg-surface p-5">
         <div className="grid gap-x-4 md:grid-cols-2">
           <Field label="نام" required>
             <Input value={v.name} onChange={(e) => set("name", e.target.value)} maxLength={120} />
@@ -200,7 +200,7 @@ export function VendorForm({
         </Field>
       </div>
 
-      <div className="rounded-xl border border-ink-100 bg-white p-5">
+      <div className="rounded-xl border border-ink-100 bg-surface p-5">
         <h2 className="mb-3 font-bold text-ink-800">تگ‌ها</h2>
         {grouped.length === 0 && <p className="text-sm text-ink-400">تگی وجود ندارد.</p>}
         <div className="space-y-3">
@@ -221,7 +221,7 @@ export function VendorForm({
                         "rounded-full border px-3 py-1 text-sm transition " +
                         (active
                           ? "border-brand-500 bg-brand-50 text-brand-700"
-                          : "border-ink-200 bg-white text-ink-600 hover:border-ink-300")
+                          : "border-ink-200 bg-surface text-ink-600 hover:border-ink-300")
                       }
                     >
                       {t.name_fa}

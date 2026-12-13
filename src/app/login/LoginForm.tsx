@@ -116,7 +116,7 @@ export function LoginForm() {
       </div>
 
       {devCode && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-center text-sm font-semibold text-amber-700">
+        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 px-3 py-2 text-center text-sm font-semibold text-amber-700 dark:text-amber-300">
           کد تست: {toFaDigits(devCode)}
         </div>
       )}

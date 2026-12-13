@@ -76,7 +76,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
     <div className="pb-8">
       {/* COVER */}
       <HeroCover cover={simpleCover(event.slug, event.cover_media?.url, "event")} alt={event.title}>
-          <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-ink-800 backdrop-blur">
+          <span className="rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-semibold text-ink-800 backdrop-blur">
             {emoji[event.event_type]} {typeLabel}
           </span>
           <h1 className="mt-2 text-2xl font-black text-white drop-shadow sm:text-4xl">{event.title}</h1>

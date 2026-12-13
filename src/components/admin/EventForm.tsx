@@ -113,7 +113,7 @@ export function EventForm({
         </div>
       </div>
 
-      <div className="rounded-xl border border-ink-100 bg-white p-5">
+      <div className="rounded-xl border border-ink-100 bg-surface p-5">
         <Field label="عنوان" required>
           <Input value={v.title} onChange={(e) => set("title", e.target.value)} maxLength={140} />
         </Field>

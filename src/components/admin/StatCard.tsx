@@ -22,8 +22,8 @@ export function StatCard({
   const body = (
     <div
       className={cn(
-        "flex flex-col gap-1 rounded-xl border bg-white p-4 transition",
-        alert && Number(value) > 0 ? "border-danger/30 bg-red-50/40" : "border-ink-100",
+        "flex flex-col gap-1 rounded-xl border bg-surface p-4 transition",
+        alert && Number(value) > 0 ? "border-danger/30 bg-red-50/40 dark:bg-red-950/30" : "border-ink-100",
         href && "hover:border-brand-300 hover:shadow-sm",
       )}
     >

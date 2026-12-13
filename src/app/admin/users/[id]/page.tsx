@@ -48,7 +48,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-xl border border-ink-100 bg-white p-5">
+      <div className="rounded-xl border border-ink-100 bg-surface p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="flex items-center gap-2 text-xl font-extrabold text-ink-900">
@@ -79,7 +79,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
       {/* Reviews */}
       <section className="space-y-2">
         <h2 className="font-bold text-ink-800">ریویوها ({toFaDigits(user.reviews.length)})</h2>
-        <div className="divide-y divide-ink-50 rounded-lg border border-ink-100 bg-white">
+        <div className="divide-y divide-ink-50 rounded-lg border border-ink-100 bg-surface">
           {user.reviews.map((r) => (
             <div key={r.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
               <span className="text-ink-800">{r.vendor.name}</span>
@@ -97,7 +97,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
       {/* Submissions */}
       <section className="space-y-2">
         <h2 className="font-bold text-ink-800">درخواست وندورها ({toFaDigits(user.submissions.length)})</h2>
-        <div className="divide-y divide-ink-50 rounded-lg border border-ink-100 bg-white">
+        <div className="divide-y divide-ink-50 rounded-lg border border-ink-100 bg-surface">
           {user.submissions.map((s) => (
             <div key={s.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
               <span className="text-ink-800">{s.name}</span>
@@ -116,7 +116,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
       {/* Reputation ledger */}
       <section className="space-y-2">
         <h2 className="font-bold text-ink-800">تاریخچه اعتبار (Ledger)</h2>
-        <div className="overflow-x-auto rounded-lg border border-ink-100 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-ink-100 bg-surface">
           <table className="w-full min-w-[560px] text-right text-sm">
             <thead>
               <tr className="border-b border-ink-100 bg-ink-50/60 text-xs text-ink-500">

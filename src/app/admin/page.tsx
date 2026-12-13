@@ -120,7 +120,7 @@ export default async function AdminDashboardPage() {
             مشاهده‌ی همه ›
           </Link>
         </div>
-        <div className="rounded-lg border border-ink-100 bg-white divide-y divide-ink-50">
+        <div className="rounded-lg border border-ink-100 bg-surface divide-y divide-ink-50">
           {recentUsers.map((u) => (
             <Link
               key={u.id}

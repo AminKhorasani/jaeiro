@@ -20,7 +20,7 @@ export type VendorCardData = {
 function RatingPill({ rating, className }: { rating: number; className?: string }) {
   if (rating <= 0) {
     return (
-      <span className={cn("rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold text-ink-700 backdrop-blur", className)}>
+      <span className={cn("rounded-full bg-surface/90 px-2 py-0.5 text-[11px] font-bold text-ink-700 backdrop-blur", className)}>
         جدید
       </span>
     );
@@ -28,7 +28,7 @@ function RatingPill({ rating, className }: { rating: number; className?: string 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-ink-900/70 px-2 py-0.5 text-xs font-bold text-white backdrop-blur-md",
+        "inline-flex items-center gap-1 rounded-full bg-night/70 px-2 py-0.5 text-xs font-bold text-white backdrop-blur-md",
         className,
       )}
     >
@@ -66,7 +66,7 @@ export function VendorCard({ vendor, compact }: { vendor: VendorCardData; compac
     return (
       <Link
         href={`/vendors/${vendor.slug}`}
-        className="group flex items-center gap-3.5 rounded-[1.4rem] border border-ink-200/70 bg-white p-2 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop"
+        className="group flex items-center gap-3.5 rounded-[1.4rem] border border-ink-200/70 bg-surface p-2 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-pop"
       >
         <div className={cn("relative size-24 shrink-0 overflow-hidden rounded-2xl sm:size-28", cover.tint)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -115,7 +115,7 @@ export function VendorCard({ vendor, compact }: { vendor: VendorCardData; compac
   return (
     <Link
       href={`/vendors/${vendor.slug}`}
-      className="group block rounded-[1.6rem] border border-ink-200/60 bg-white p-2 shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-pop"
+      className="group block rounded-[1.6rem] border border-ink-200/60 bg-surface p-2 shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-pop"
     >
       <div className={cn("relative aspect-[4/3] w-full overflow-hidden rounded-[1.15rem]", cover.tint)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -131,7 +131,7 @@ export function VendorCard({ vendor, compact }: { vendor: VendorCardData; compac
         {!cover.illustrated && (
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
         )}
-        <span className="absolute end-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-ink-800 shadow-sm backdrop-blur">
+        <span className="absolute end-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-surface/90 px-2.5 py-1 text-[11px] font-bold text-ink-800 shadow-sm backdrop-blur">
           <span className="size-1.5 rounded-full" style={{ background: color }} />
           {typeLabel}
         </span>

@@ -19,7 +19,7 @@ Textarea.displayName = "Textarea";
 
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(
   ({ className, children, ...p }, ref) => (
-    <select ref={ref} className={cn("input-base appearance-none bg-white", className)} {...p}>
+    <select ref={ref} className={cn("input-base appearance-none bg-surface", className)} {...p}>
       {children}
     </select>
   ),

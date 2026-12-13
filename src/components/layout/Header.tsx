@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
 import { SearchBar } from "./SearchBar";
 import { NavLinks } from "./NavLinks";
+import { ThemeToggle } from "./ThemeToggle";
 
 export async function Header() {
   const user = await getCurrentUser();
@@ -28,6 +29,7 @@ export async function Header() {
         </Suspense>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Link
             href="/vendors"
             aria-label="جستجو"

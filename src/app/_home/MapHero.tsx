@@ -404,7 +404,7 @@ export function MapHero({
   }
 
   return (
-    <section id="map" className="relative scroll-mt-16 bg-[#16100b] text-white" aria-label="نقشه‌ی جایی‌رو">
+    <section id="map" className="theme-light-vars relative scroll-mt-16 bg-[#16100b] text-white" aria-label="نقشه‌ی جایی‌رو">
       {/* ───────── MAP STAGE (holder keeps the space while the stage goes fullscreen) ───────── */}
       <div ref={holderRef} className="relative h-[72svh] min-h-[540px] max-h-[840px]">
         <div className="absolute inset-0 overflow-hidden bg-[#16100b]" style={stageStyle ?? undefined}>
@@ -724,7 +724,7 @@ export function MapHero({
             ))}
           </dl>
         </div>
-        <div className="h-16 bg-gradient-to-b from-[#16100b] to-canvas" />
+        <div className="to-page-canvas h-16 bg-gradient-to-b from-[#16100b]" />
       </div>
     </section>
   );

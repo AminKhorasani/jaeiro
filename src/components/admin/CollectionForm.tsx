@@ -109,7 +109,7 @@ export function CollectionForm({
         </div>
       </div>
 
-      <div className="rounded-xl border border-ink-100 bg-white p-5">
+      <div className="rounded-xl border border-ink-100 bg-surface p-5">
         <Field label="عنوان" required>
           <Input value={v.title} onChange={(e) => set("title", e.target.value)} maxLength={140} />
         </Field>
@@ -141,7 +141,7 @@ export function CollectionForm({
         </div>
       </div>
 
-      <div className="rounded-xl border border-ink-100 bg-white p-5">
+      <div className="rounded-xl border border-ink-100 bg-surface p-5">
         <h2 className="mb-3 font-bold text-ink-800">
           وندورهای کالکشن ({toFaDigits(v.vendor_ids.length)})
         </h2>
@@ -161,7 +161,7 @@ export function CollectionForm({
                 <button type="button" className="rounded px-2 py-1 hover:bg-ink-100" onClick={() => move(i, 1)}>
                   ↓
                 </button>
-                <button type="button" className="rounded px-2 py-1 text-danger hover:bg-red-50" onClick={() => removeVendor(id)}>
+                <button type="button" className="rounded px-2 py-1 text-danger hover:bg-red-50 dark:bg-red-950/40" onClick={() => removeVendor(id)}>
                   حذف
                 </button>
               </span>

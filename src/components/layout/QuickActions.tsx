@@ -47,7 +47,7 @@ export function QuickActions() {
         tabIndex={-1}
         onClick={() => setOpen(false)}
         className={cn(
-          "fixed inset-0 z-40 bg-ink-900/30 backdrop-blur-[2px] transition-opacity duration-300",
+          "fixed inset-0 z-40 bg-night/40 backdrop-blur-[2px] transition-opacity duration-300",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -62,7 +62,7 @@ export function QuickActions() {
               <Link
                 href={a.href}
                 tabIndex={open ? 0 : -1}
-                className="flex items-center gap-2.5 rounded-full border border-ink-200/70 bg-white py-2 pe-2 ps-4 text-sm font-bold text-ink-800 shadow-pop"
+                className="flex items-center gap-2.5 rounded-full border border-ink-200/70 bg-surface py-2 pe-2 ps-4 text-sm font-bold text-ink-800 shadow-pop"
               >
                 {a.label}
                 <span className="flex size-9 items-center justify-center rounded-full bg-brand-50 text-brand-600">

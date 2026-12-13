@@ -155,7 +155,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <Reveal as="section">
           <Link
             href="/chatbot"
-            className="group relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl border border-brand-200/70 bg-gradient-to-l from-brand-50 via-surface-warm to-white p-5 transition hover:shadow-pop sm:flex-row sm:p-6"
+            className="group relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl border border-brand-200/70 bg-gradient-to-l from-brand-50 via-surface-warm to-surface p-5 transition hover:shadow-pop sm:flex-row sm:p-6"
           >
             <Spot name="chat" className="w-28 shrink-0 sm:w-32" />
             <div className="min-w-0 flex-1 text-center sm:text-start">
@@ -166,7 +166,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <p className="mt-1 text-sm leading-7 text-ink-600">
                 بپرس «کجا برم؟»؛ سؤالت رو نگه می‌داریم و وقتی دستیار آماده شد بهترین جاها رو برات پیدا می‌کنه.
               </p>
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-400 shadow-sm">
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-ink-200 bg-surface px-3 py-2.5 text-sm text-ink-400 shadow-sm">
                 <Icon name="sparkles" className="size-4 text-brand-500" />
                 <span className="truncate">مثلاً: یه کافه‌ی دنج برای دیت نزدیک ونک…</span>
                 <span className="ms-auto inline-flex items-center gap-1 text-brand-500" aria-hidden>
@@ -186,7 +186,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         {/* ───────── HOW IT WORKS (guests) ───────── */}
         {!user && (
           <Reveal as="section">
-            <div className="rounded-3xl border border-ink-200/70 bg-white p-6 shadow-card sm:p-8">
+            <div className="rounded-3xl border border-ink-200/70 bg-surface p-6 shadow-card sm:p-8">
               <div className="mb-6 text-center">
                 <h2 className="text-xl font-extrabold text-ink-900 sm:text-2xl">جایی‌رو چطوری کار می‌کنه؟</h2>
                 <p className="mt-1.5 text-sm text-ink-500">سه قدم تا اینکه جای بعدی‌ت رو با خیال راحت انتخاب کنی.</p>
@@ -253,7 +253,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               </div>
               <Link
                 href="/add-vendor"
-                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-lg bg-white px-6 font-bold text-brand-700 shadow-pop transition hover:bg-brand-50 active:scale-[0.97]"
+                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-lg bg-white px-6 font-bold text-[#B94104] shadow-pop transition hover:bg-[#FFF0E7] active:scale-[0.97]"
               >
                 <Icon name="plus" className="size-5" strokeWidth={2.2} />
                 معرفی جای جدید

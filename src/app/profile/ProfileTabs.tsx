@@ -136,7 +136,7 @@ export function ProfileTabs({
             <div className="space-y-3">
               {submissions.map((s) => {
                 const inner = (
-                  <div className="flex items-center gap-3 rounded-lg border border-ink-100 bg-white p-3.5 transition hover:bg-ink-50">
+                  <div className="flex items-center gap-3 rounded-lg border border-ink-100 bg-surface p-3.5 transition hover:bg-ink-50">
                     <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-xl">
                       {vendorTypeEmoji[s.vendor_type] ?? "🍽️"}
                     </span>

@@ -21,19 +21,43 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Brand tokens (mirror of public/brand/brand-colors.json) */
-:root {
-  --brand: #f2620e;
-  --brand-hover: #d94f06;
-  --brand-soft: #fff0e7;
-  --accent: #c86a4a;
-  --canvas: #fff5ec;
-  --surface: #ffffff;
-  --surface-warm: #fff9f2;
-  --border: #e8d8c2;
-  --text-primary: #1f1f1f;
-  --text-secondary: #6f6258;
+/* Brand tokens (mirror of public/brand/brand-colors.json).
+   Themeable colours are RGB channels consumed by tailwind.config.ts as rgb(var(--x) / α).
+   `.theme-light-vars` pins the light values on sections designed to look identical in both
+   themes (the always-dark map hero and the photo slider). */
+:root,
+.theme-light-vars {
+  --brand-50: 255 240 231;  --brand-100: 255 224 204;  --brand-200: 255 192 154;  --brand-300: 255 158 103;  --brand-400: 255 126 55;  --brand-500: 242 98 14;  --brand-600: 217 79 6;  --brand-700: 185 65 4;  --brand-800: 138 49 4;  --brand-900: 92 33 3;
+  --leaf-50: 234 245 238;  --leaf-100: 210 235 219;  --leaf-300: 134 199 158;  --leaf-500: 63 143 91;  --leaf-600: 52 122 77;  --leaf-700: 39 96 60;
+  --sky-50: 234 244 251;  --sky-100: 204 229 246;  --sky-500: 31 132 201;  --sky-600: 23 106 163;
+  --ink-50: 251 247 241;  --ink-100: 241 232 219;  --ink-200: 232 216 194;  --ink-300: 210 191 164;  --ink-400: 169 155 136;  --ink-500: 111 98 88;  --ink-600: 87 76 67;  --ink-700: 60 52 45;  --ink-800: 42 37 32;  --ink-900: 31 31 31;
+  --surface: 255 255 255;  --surface-warm: 255 249 242;  --muted: 246 232 216;  --canvas: 255 245 236;
+  --shadow-card: 0 1px 2px rgba(95,60,20,0.04), 0 6px 20px rgba(95,60,20,0.07);
+  --shadow-pop: 0 10px 34px rgba(95,60,20,0.14);
 }
+:root {
+  /* page background as seen *outside* any pinned section (for hand-off gradients) */
+  --page-canvas: 255 245 236;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --brand-50: 42 23 13;  --brand-100: 59 31 15;  --brand-200: 90 45 18;  --brand-300: 138 74 32;  --brand-400: 255 126 55;  --brand-500: 242 98 14;  --brand-600: 255 126 55;  --brand-700: 255 158 103;  --brand-800: 255 192 154;  --brand-900: 255 224 204;
+  --leaf-50: 19 35 26;  --leaf-100: 26 51 36;  --leaf-300: 63 122 85;  --leaf-500: 79 163 109;  --leaf-600: 107 189 135;  --leaf-700: 143 211 166;
+  --sky-50: 15 31 43;  --sky-100: 21 48 74;  --sky-500: 58 155 224;  --sky-600: 99 178 234;
+  --ink-50: 26 20 16;  --ink-100: 37 29 23;  --ink-200: 58 46 37;  --ink-300: 84 69 58;  --ink-400: 133 118 106;  --ink-500: 170 156 144;  --ink-600: 197 185 174;  --ink-700: 220 210 200;  --ink-800: 237 230 223;  --ink-900: 247 242 236;
+  --surface: 28 21 17;  --surface-warm: 33 25 19;  --muted: 42 32 24;  --canvas: 19 14 11;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  --shadow-pop: 0 14px 40px rgba(0,0,0,0.5);
+  --page-canvas: 19 14 11;
+  color-scheme: dark;
+}
+/* hand-off gradients use the page background, never the pinned one */
+.to-page-canvas { --tw-gradient-to: rgb(var(--page-canvas)) var(--tw-gradient-to-position); }
+
+/* Theme switch: a circular reveal from the toggle (View Transitions), else a short fade. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: j-theme-reveal .55s cubic-bezier(.2,.8,.2,1); }
+@keyframes j-theme-reveal { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0%)); } to { clip-path: circle(150% at var(--vt-x, 50%) var(--vt-y, 0%)); } }
 
 @layer base {
   html {
@@ -69,7 +93,7 @@
   }
   /* Brand input: 16px radius */
   .input-base {
-    @apply w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-ink-900 placeholder:text-ink-400
+    @apply w-full rounded-xl border border-ink-200 bg-surface px-3.5 py-2.5 text-ink-900 placeholder:text-ink-400
            outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100 disabled:opacity-60;
   }
   .chip {

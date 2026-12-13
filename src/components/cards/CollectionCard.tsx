@@ -40,7 +40,7 @@ export function CollectionCard({ collection }: { collection: CollectionCardData 
             <p className="mt-0.5 text-xs text-white/85">{toFaDigits(collection.vendors_count)} جا</p>
           )}
         </div>
-        <span className="flex size-8 shrink-0 translate-x-2 items-center justify-center rounded-full bg-white/95 text-brand-600 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100">
+        <span className="flex size-8 shrink-0 translate-x-2 items-center justify-center rounded-full bg-surface/95 text-brand-600 opacity-0 transition duration-300 group-hover:translate-x-0 group-hover:opacity-100">
           <Icon name="arrow-start" className="size-4" strokeWidth={2.2} />
         </span>
       </div>

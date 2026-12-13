@@ -13,7 +13,7 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="relative mb-6 flex items-center gap-4 overflow-hidden rounded-3xl border border-ink-200/60 bg-gradient-to-l from-brand-50 via-surface-warm to-white px-5 py-4 sm:px-7 sm:py-5">
+    <header className="relative mb-6 flex items-center gap-4 overflow-hidden rounded-3xl border border-ink-200/60 bg-gradient-to-l from-brand-50 via-surface-warm to-surface px-5 py-4 sm:px-7 sm:py-5">
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-50 [mask-image:linear-gradient(to_left,transparent,black)]" />
       <div className="relative min-w-0 flex-1">
         <h1 className="text-2xl font-black text-ink-900 sm:text-3xl">{title}</h1>

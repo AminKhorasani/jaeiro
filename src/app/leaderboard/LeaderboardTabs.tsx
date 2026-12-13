@@ -17,7 +17,7 @@ const podium = [
 
 function Podium({ users }: { users: UserRankData[] }) {
   return (
-    <div className="mb-6 flex items-end justify-center gap-3 rounded-3xl border border-ink-200/60 bg-gradient-to-b from-surface-warm to-white px-3 pt-8 sm:gap-6">
+    <div className="mb-6 flex items-end justify-center gap-3 rounded-3xl border border-ink-200/60 bg-gradient-to-b from-surface-warm to-surface px-3 pt-8 sm:gap-6">
       {podium.map((p) => {
         const u = users[p.place - 1];
         if (!u) return <div key={p.place} className="w-24 sm:w-32" />;

@@ -120,7 +120,7 @@ export function PizzaWheel({ vendors }: { vendors: VendorCardData[] }) {
   const rating = pick ? Number(pick.avg_rating ?? 0) : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-white shadow-card">
+    <div className="relative overflow-hidden rounded-3xl border border-ink-200/70 bg-surface shadow-card">
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_right,black,transparent_60%)]" />
       <div className="relative grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:gap-10">
         {/* copy, filter, result */}
@@ -142,7 +142,7 @@ export function PizzaWheel({ vendors }: { vendors: VendorCardData[] }) {
                   "chip disabled:opacity-60",
                   filter === t
                     ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-ink-200 bg-white text-ink-600 hover:border-ink-300",
+                    : "border-ink-200 bg-surface text-ink-600 hover:border-ink-300",
                 )}
               >
                 {t === "all" ? "هر چی" : (vendorTypeLabels[t] ?? t)}

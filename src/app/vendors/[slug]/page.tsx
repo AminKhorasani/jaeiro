@@ -150,14 +150,14 @@ export default async function VendorPage({
       {/* HERO */}
       <HeroCover cover={cover} alt={vendor.name}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-ink-800 backdrop-blur">
+            <span className="rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-semibold text-ink-800 backdrop-blur">
               {vendorTypeEmoji[vendor.vendor_type]} {typeLabel}
             </span>
             {isClosed && <StatusPill tone="danger">{vendorStatusLabels.closed}</StatusPill>}
           </div>
           <h1 className="mt-2 text-2xl font-black text-white drop-shadow sm:text-4xl">{vendor.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/90">
-            <span className="rounded-full bg-white/90 px-2.5 py-1 backdrop-blur">
+            <span className="rounded-full bg-surface/90 px-2.5 py-1 backdrop-blur">
               <RatingStars value={rating} count={vendor.reviews_count} size="sm" />
             </span>
             {(vendor.neighborhood || vendor.address) && (
@@ -172,7 +172,7 @@ export default async function VendorPage({
 
       <div className="container-app -mt-1 space-y-8 py-6">
         {isClosed && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-danger">
+          <div className="rounded-xl border border-red-200 bg-red-50 dark:border-red-900/50 dark:bg-red-950/40 px-4 py-3 text-sm font-medium text-danger">
             ⚠️ این مکان تعطیل شده. اطلاعات ممکنه به‌روز نباشه.
           </div>
         )}
@@ -226,7 +226,7 @@ export default async function VendorPage({
             {vendor.menu_items.length > 0 && (
               <section>
                 <h2 className="mb-3 text-lg font-extrabold text-ink-900">منو</h2>
-                <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white">
+                <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-surface">
                   {vendor.menu_items.map((item) => (
                     <li key={item.id} className="flex items-start justify-between gap-3 p-3.5">
                       <div className="min-w-0">

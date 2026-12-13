@@ -84,7 +84,7 @@ export function ChatbotForm({ featured }: { featured: CollectionCardData[] }) {
               key={ex}
               type="button"
               onClick={() => setPrompt(ex)}
-              className="chip border-ink-200 bg-white text-ink-600 hover:border-brand-300 hover:text-brand-700"
+              className="chip border-ink-200 bg-surface text-ink-600 hover:border-brand-300 hover:text-brand-700"
             >
               {ex}
             </button>

@@ -36,7 +36,7 @@ export function SearchBar({ className }: { className?: string }) {
         onChange={(e) => setValue(e.target.value)}
         placeholder="جستجو در جاها…"
         aria-label="جستجو در جاها"
-        className="input-base h-10 rounded-full bg-surface-warm py-0 ps-10 text-sm focus:bg-white"
+        className="input-base h-10 rounded-full bg-surface-warm py-0 ps-10 text-sm focus:bg-surface"
       />
     </form>
   );

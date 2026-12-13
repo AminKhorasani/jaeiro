@@ -96,7 +96,7 @@ export function SubmissionsModeration({
 
       <div className="space-y-3">
         {rows.length === 0 && (
-          <div className="rounded-lg border border-dashed border-ink-200 bg-white px-6 py-10 text-center text-sm text-ink-500">
+          <div className="rounded-lg border border-dashed border-ink-200 bg-surface px-6 py-10 text-center text-sm text-ink-500">
             درخواستی در این وضعیت نیست.
           </div>
         )}
