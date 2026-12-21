@@ -24,7 +24,7 @@
 /* Brand tokens (mirror of public/brand/brand-colors.json).
    Themeable colours are RGB channels consumed by tailwind.config.ts as rgb(var(--x) / α).
    `.theme-light-vars` pins the light values on sections designed to look identical in both
-   themes (the always-dark map hero and the photo slider). */
+   themes (the photo slider) or that bring their own neutrals (the map hero, `.jh-scope`). */
 :root,
 .theme-light-vars {
   --brand-50: 255 240 231;  --brand-100: 255 224 204;  --brand-200: 255 192 154;  --brand-300: 255 158 103;  --brand-400: 255 126 55;  --brand-500: 242 98 14;  --brand-600: 217 79 6;  --brand-700: 185 65 4;  --brand-800: 138 49 4;  --brand-900: 92 33 3;
@@ -51,6 +51,9 @@ html[data-theme="dark"] {
   --page-canvas: 19 14 11;
   color-scheme: dark;
 }
+/* Map hero neutrals: a cream map by day, the warm night map in the dark theme. */
+.jh-scope { --hero: 255 245 236; --hero-panel: 255 255 255; --hero-fg: 31 24 18; }
+html[data-theme="dark"] .jh-scope { --hero: 22 16 11; --hero-panel: 31 20 12; --hero-fg: 255 255 255; }
 /* hand-off gradients use the page background, never the pinned one */
 .to-page-canvas { --tw-gradient-to: rgb(var(--page-canvas)) var(--tw-gradient-to-position); }
 
@@ -268,6 +271,9 @@ html[data-theme="dark"] {
 .jm-tiles-warm { filter: grayscale(.55) sepia(.38) saturate(1.15) hue-rotate(-8deg) brightness(1.07) contrast(.88); }
 /* Night: the same OSM tiles inverted into a warm dark map. */
 .jm-tiles-night { filter: invert(1) hue-rotate(180deg) grayscale(.35) sepia(.25) brightness(.9) contrast(.88); }
+/* Home hero tiles follow the site theme: warm cream by day, the night map in dark. */
+.jh-tiles { filter: grayscale(.55) sepia(.38) saturate(1.15) hue-rotate(-8deg) brightness(1.07) contrast(.88); }
+html[data-theme="dark"] .jh-tiles { filter: invert(1) hue-rotate(180deg) grayscale(.35) sepia(.25) brightness(.9) contrast(.88); }
 
 .leaflet-control-attribution {
   font-size: 10px; border-radius: 10px 0 0 0; padding: 1px 8px !important;
@@ -338,6 +344,13 @@ html[data-theme="dark"] {
 .jh-pin.is-selected .jh-lit { opacity: 1; transform: none; }
 .jh-pin.is-selected .jh-dot { opacity: 0; }
 .jh-pin.is-selected .jh-glow { background: rgba(255, 233, 214, .7); }
+
+/* light theme: on the cream map the embers become brand dots with a white ring */
+html:not([data-theme="dark"]) .jh-dot { background: #F2620E; box-shadow: 0 0 0 2.5px #fff, 0 0 10px 2px rgba(242, 98, 14, .45); }
+html:not([data-theme="dark"]) .jh-pin.is-dim .jh-dot { opacity: .6; background: #b9a796; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+html:not([data-theme="dark"]) .jh-slice { filter: drop-shadow(0 0 6px rgba(242, 98, 14, .6)) drop-shadow(0 3px 5px rgba(80, 40, 10, .3)); }
+html:not([data-theme="dark"]) .jh-pin.is-selected .jh-glow { background: rgba(242, 98, 14, .35); }
+html:not([data-theme="dark"]) .jh-lasso { stroke: #E4580B; }
 
 /* the search's send button is the logo: its slice lifts out once there is something to send */
 .jh-send.is-ready .j-slice { transform: translate(-16%, -16%) rotate(-12deg); }

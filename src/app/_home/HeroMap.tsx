@@ -8,7 +8,7 @@ import type { AreaPolygon } from "@/components/map/types";
 import type { HeroVendor } from "@/lib/occasions";
 
 /**
- * The home hero's live "Tehran at night" map — the only map in the product.
+ * The home hero's live Tehran map (cream by day, the night map in the dark theme) — the only map in the product.
  *
  * Every place is one marker holding two states: an ember dot and the brand's pizza slice
  * (the cut-out of the «ج» logo). Category selection never rebuilds markers; it toggles
@@ -114,7 +114,7 @@ function Lasso({ active, onDrawn }: { active: boolean; onDrawn: (poly: AreaPolyg
       pts = [[ll.lat, ll.lng]];
       last = cp;
       line?.remove();
-      line = L.polyline([ll], { color: "#FF9E67", weight: 3, opacity: 0.95, dashArray: "6 6" }).addTo(map);
+      line = L.polyline([ll], { color: "#FF9E67", weight: 3, opacity: 0.95, dashArray: "6 6", className: "jh-lasso" }).addTo(map);
       try {
         el.setPointerCapture(e.pointerId);
       } catch {
@@ -252,9 +252,9 @@ export default function HeroMap({
       scrollWheelZoom={false}
       dragging={!touch}
       className="size-full"
-      style={{ background: "#16100b" }}
+      style={{ background: "rgb(var(--hero))" }}
     >
-      <TileLayer url={style.url} attribution={style.attribution} subdomains={style.subdomains ?? "abc"} maxZoom={style.maxZoom} className="jm-tiles-night" />
+      <TileLayer url={style.url} attribution={style.attribution} subdomains={style.subdomains ?? "abc"} maxZoom={style.maxZoom} className="jh-tiles" />
       <Bridge onMap={handleMap} />
       <AutoResize />
       <BackgroundClick onClear={() => onSelect(null)} />
@@ -263,7 +263,7 @@ export default function HeroMap({
       {area && area.length >= 3 && (
         <Polygon
           positions={area}
-          pathOptions={{ color: "#FF9E67", weight: 2, dashArray: "6 6", fillColor: "#F2620E", fillOpacity: 0.1 }}
+          pathOptions={{ color: "#FF9E67", weight: 2, dashArray: "6 6", fillColor: "#F2620E", fillOpacity: 0.1, className: "jh-lasso" }}
         />
       )}
       {vendors.map((v, i) => (

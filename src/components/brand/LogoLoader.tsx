@@ -23,7 +23,7 @@ export function LogoLoader({
   className?: string;
   label?: string;
   /** Background it sits on — sets the label colour. */
-  tone?: "dark" | "light";
+  tone?: "dark" | "light" | "hero";
 }) {
   return (
     <div className={cn("flex flex-col items-center gap-5", className)} role="status" aria-live="polite">
@@ -45,7 +45,7 @@ export function LogoLoader({
           </g>
         </svg>
       </div>
-      <span className={cn("flex items-center gap-2 text-sm font-semibold", tone === "dark" ? "text-white/75" : "text-ink-500")}>
+      <span className={cn("flex items-center gap-2 text-sm font-semibold", tone === "dark" ? "text-white/75" : tone === "hero" ? "text-hero-fg/70" : "text-ink-500")}>
         {label}
         <span className="inline-flex items-center gap-1 text-brand-400" aria-hidden>
           <span className="typing-dot" />

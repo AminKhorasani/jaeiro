@@ -40,7 +40,7 @@ import { cn } from "@/lib/cn";
 const HeroMap = dynamic(() => import("./HeroMap"), {
   ssr: false,
   // The animated logo is an overlay in MapHero (it must finish its cycle), not this fallback.
-  loading: () => <div className="size-full bg-[#16100b]" />,
+  loading: () => <div className="size-full bg-hero" />,
 });
 
 /** Category to open on, by time of day in Tehran (server-decided → no hydration flicker). */
@@ -66,7 +66,7 @@ function PriceBars({ level }: { level: number }) {
   return (
     <span className="inline-flex items-end gap-[3px]" title={label} aria-label={label} role="img">
       {[1, 2, 3, 4].map((n) => (
-        <span key={n} className={cn("w-[4px] rounded-full", n <= level ? "bg-brand-400" : "bg-white/20")} style={{ height: `${5 + n * 2.5}px` }} />
+        <span key={n} className={cn("w-[4px] rounded-full", n <= level ? "bg-brand-400" : "bg-hero-fg/20")} style={{ height: `${5 + n * 2.5}px` }} />
       ))}
     </span>
   );
@@ -81,12 +81,12 @@ function PlaceCard({ v, onClose }: { v: HeroVendor; onClose: () => void }) {
       key={v.id}
       role="dialog"
       aria-label={v.name}
-      className="jh-card w-full overflow-hidden rounded-[1.6rem] border border-white/10 bg-[#1f140c]/95 text-white shadow-[0_24px_70px_rgba(0,0,0,.55)] backdrop-blur-xl sm:w-[22rem]"
+      className="jh-card w-full overflow-hidden rounded-[1.6rem] border border-hero-fg/10 bg-hero-panel/95 text-hero-fg shadow-[0_24px_70px_rgba(60,30,10,.22)] dark:shadow-[0_24px_70px_rgba(0,0,0,.55)] backdrop-blur-xl sm:w-[22rem]"
     >
       <div className={cn("relative aspect-[2.3/1] w-full overflow-hidden sm:aspect-[16/9]", cover.tint)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={cover.src} alt={cover.illustrated ? "" : v.name} className="size-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1f140c] via-[#1f140c]/10 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20 dark:from-hero-panel dark:via-hero-panel/10" />
         <button
           type="button"
           onClick={onClose}
@@ -118,15 +118,15 @@ function PlaceCard({ v, onClose }: { v: HeroVendor; onClose: () => void }) {
 
       <div className="space-y-3 p-4 pt-3">
         {(v.neighborhood || v.address) && (
-          <p className="flex items-start gap-1.5 text-sm leading-6 text-white/70">
-            <Icon name="pin" className="mt-1 size-4 shrink-0 text-brand-300" />
+          <p className="flex items-start gap-1.5 text-sm leading-6 text-hero-fg/70">
+            <Icon name="pin" className="mt-1 size-4 shrink-0 text-brand-500 dark:text-brand-300" />
             <span>{[v.neighborhood, v.address].filter(Boolean).join(" · ")}</span>
           </p>
         )}
         {v.tag_names.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {v.tag_names.slice(0, 4).map((t) => (
-              <span key={t} className="rounded-full border border-white/10 bg-white/[.06] px-2.5 py-0.5 text-xs text-white/80">
+              <span key={t} className="rounded-full border border-hero-fg/10 bg-hero-fg/[.06] px-2.5 py-0.5 text-xs text-hero-fg/80">
                 {t}
               </span>
             ))}
@@ -144,7 +144,7 @@ function PlaceCard({ v, onClose }: { v: HeroVendor; onClose: () => void }) {
             href={directionsUrl(v.latitude, v.longitude)}
             target="_blank"
             rel="noreferrer"
-            className="flex h-11 items-center gap-1.5 rounded-2xl border border-white/15 px-4 text-sm font-bold !text-white/90 transition hover:border-brand-400/60"
+            className="flex h-11 items-center gap-1.5 rounded-2xl border border-hero-fg/15 px-4 text-sm font-bold !text-hero-fg/90 transition hover:border-brand-400/60"
           >
             <Icon name="compass" className="size-4" />
             مسیر
@@ -396,7 +396,7 @@ export function MapHero({
 
   const placeholder = selectedMood && !wish ? selectedMood.example : rotating;
   const round =
-    "flex size-10 items-center justify-center rounded-full border border-white/15 bg-[#1f140c]/75 text-white/90 backdrop-blur-md transition hover:border-brand-400/60 hover:text-white active:scale-95";
+    "flex size-10 items-center justify-center rounded-full border border-hero-fg/15 bg-hero-panel/75 text-hero-fg/90 shadow-[0_6px_18px_rgba(60,30,10,.12)] backdrop-blur-md transition hover:border-brand-400/60 hover:text-hero-fg active:scale-95 dark:shadow-none";
 
   function focusPlace(id: string) {
     holderRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -404,10 +404,10 @@ export function MapHero({
   }
 
   return (
-    <section id="map" className="theme-light-vars relative scroll-mt-16 bg-[#16100b] text-white" aria-label="نقشه‌ی جایی‌رو">
+    <section id="map" className="theme-light-vars jh-scope relative scroll-mt-16 bg-hero text-hero-fg" aria-label="نقشه‌ی جایی‌رو">
       {/* ───────── MAP STAGE (holder keeps the space while the stage goes fullscreen) ───────── */}
       <div ref={holderRef} className="relative h-[72svh] min-h-[540px] max-h-[840px]">
-        <div className="absolute inset-0 overflow-hidden bg-[#16100b]" style={stageStyle ?? undefined}>
+        <div className="absolute inset-0 overflow-hidden bg-hero" style={stageStyle ?? undefined}>
           <HeroMap
             vendors={vendors}
             litIds={litIds}
@@ -424,10 +424,10 @@ export function MapHero({
           />
 
           {/* depth: vignette + fade into the headline band (embedded only) */}
-          <div className="pointer-events-none absolute inset-0 z-[401] bg-[radial-gradient(60%_55%_at_50%_40%,transparent_40%,rgba(22,16,11,.55)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 z-[401] bg-[radial-gradient(60%_55%_at_50%_40%,transparent_40%,rgb(var(--hero)/.55)_100%)]" />
           <div
             className={cn(
-              "pointer-events-none absolute inset-x-0 bottom-0 z-[401] h-56 bg-gradient-to-t from-[#16100b] via-[#16100b]/80 to-transparent transition-opacity duration-500",
+              "pointer-events-none absolute inset-x-0 bottom-0 z-[401] h-56 bg-gradient-to-t from-hero via-hero/80 to-transparent transition-opacity duration-500",
               fullscreen ? "opacity-40" : "opacity-100",
             )}
           />
@@ -440,7 +440,7 @@ export function MapHero({
               title={fullscreen ? "کوچک کردن نقشه" : "تمام‌صفحه"}
               aria-label={fullscreen ? "کوچک کردن نقشه" : "تمام‌صفحه"}
               aria-pressed={fullscreen}
-              className={cn(round, fullscreen && "border-brand-400/70 text-brand-200")}
+              className={cn(round, fullscreen && "border-brand-400/70 text-brand-600 dark:text-brand-200")}
             >
               <Icon name={fullscreen ? "shrink" : "expand"} className="size-[18px]" />
             </button>
@@ -455,7 +455,7 @@ export function MapHero({
               }}
               className={round}
             >
-              <Icon name="locate" className={cn("size-[18px]", locating && "animate-spin text-brand-300")} />
+              <Icon name="locate" className={cn("size-[18px]", locating && "animate-spin text-brand-500 dark:text-brand-300")} />
             </button>
             <button
               type="button"
@@ -468,7 +468,7 @@ export function MapHero({
               className={cn(
                 "inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-bold transition active:scale-95 sm:px-4",
                 drawMode
-                  ? "bg-white text-brand-700 shadow-[0_8px_24px_rgba(255,255,255,.25)]"
+                  ? "bg-white text-brand-700 shadow-[0_8px_24px_rgba(60,30,10,.18)] dark:shadow-[0_8px_24px_rgba(255,255,255,.25)]"
                   : "bg-brand-500 text-white shadow-[0_8px_24px_rgba(242,98,14,.45)] hover:bg-brand-600",
               )}
             >
@@ -479,18 +479,18 @@ export function MapHero({
               <button
                 type="button"
                 onClick={() => setArea(null)}
-                className="inline-flex h-9 items-center gap-1 rounded-full border border-brand-400/50 bg-[#1f140c]/80 px-3 text-xs font-bold text-brand-200 backdrop-blur-md transition hover:bg-[#1f140c]"
+                className="inline-flex h-9 items-center gap-1 rounded-full border border-brand-400/50 bg-hero-panel/80 px-3 text-xs font-bold text-brand-600 backdrop-blur-md transition hover:bg-hero-panel dark:text-brand-200"
               >
                 <Icon name="close" className="size-3.5" strokeWidth={2.4} />
                 پاک کردن محدوده
               </button>
             )}
-            <div className="hidden flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#1f140c]/75 text-white/90 backdrop-blur-md sm:flex">
-              <button type="button" aria-label="بزرگ‌نمایی" onClick={() => map?.zoomIn()} className="flex size-10 items-center justify-center hover:text-white">
+            <div className="hidden flex-col overflow-hidden rounded-2xl border border-hero-fg/15 bg-hero-panel/75 text-hero-fg/90 shadow-[0_6px_18px_rgba(60,30,10,.12)] backdrop-blur-md sm:flex dark:shadow-none">
+              <button type="button" aria-label="بزرگ‌نمایی" onClick={() => map?.zoomIn()} className="flex size-10 items-center justify-center hover:text-hero-fg">
                 <Icon name="plus" className="size-[18px]" />
               </button>
-              <span className="mx-2 h-px bg-white/15" />
-              <button type="button" aria-label="کوچک‌نمایی" onClick={() => map?.zoomOut()} className="flex size-10 items-center justify-center hover:text-white">
+              <span className="mx-2 h-px bg-hero-fg/15" />
+              <button type="button" aria-label="کوچک‌نمایی" onClick={() => map?.zoomOut()} className="flex size-10 items-center justify-center hover:text-hero-fg">
                 <Icon name="minus" className="size-[18px]" />
               </button>
             </div>
@@ -516,7 +516,7 @@ export function MapHero({
           <div className={cn("absolute inset-x-0 z-[1001] px-3", fullscreen ? "bottom-6" : "bottom-5")}>
             <div className="mx-auto flex max-w-2xl flex-col items-center gap-2.5">
               {/* group switch: moods ↔ food */}
-              <div className="flex rounded-full border border-white/10 bg-[#1f140c]/80 p-1 text-xs font-bold backdrop-blur-xl" role="tablist" aria-label="نوع دسته‌بندی">
+              <div className="flex rounded-full border border-hero-fg/10 bg-hero-panel/80 p-1 text-xs font-bold shadow-[0_6px_18px_rgba(60,30,10,.1)] backdrop-blur-xl dark:shadow-none" role="tablist" aria-label="نوع دسته‌بندی">
                 {(
                   [
                     ["mood", "حال‌وهوا"],
@@ -531,7 +531,7 @@ export function MapHero({
                     onClick={() => switchGroup(g)}
                     className={cn(
                       "rounded-full px-4 py-1.5 transition duration-300",
-                      group === g ? "bg-white text-ink-900 shadow" : "text-white/60 hover:text-white",
+                      group === g ? "bg-hero-fg text-hero shadow" : "text-hero-fg/60 hover:text-hero-fg",
                     )}
                   >
                     {label}
@@ -540,7 +540,7 @@ export function MapHero({
               </div>
 
               {/* category dock */}
-              <div className="max-w-full overflow-x-auto rounded-[1.6rem] border border-white/10 bg-[#1f140c]/80 p-1.5 shadow-[0_20px_60px_rgba(0,0,0,.5)] backdrop-blur-xl no-scrollbar">
+              <div className="max-w-full overflow-x-auto rounded-[1.6rem] border border-hero-fg/10 bg-hero-panel/80 p-1.5 shadow-[0_20px_60px_rgba(60,30,10,.18)] backdrop-blur-xl no-scrollbar dark:shadow-[0_20px_60px_rgba(0,0,0,.5)]">
                 <div key={group} className="flex animate-fade-up items-stretch gap-1" role="radiogroup" aria-label={group === "food" ? "غذا" : "حال‌وهوا"}>
                   {visibleMoods.map((m) => {
                     const active = m.id === moodId && !wish;
@@ -555,7 +555,7 @@ export function MapHero({
                           "group relative flex w-[4.7rem] shrink-0 flex-col items-center justify-center gap-1 rounded-[1.15rem] px-1.5 pb-2 pt-2.5 text-[11px] font-bold transition duration-300",
                           active
                             ? "bg-gradient-to-b from-brand-400 to-brand-600 text-white shadow-[0_8px_24px_rgba(242,98,14,.5)]"
-                            : "text-white/70 hover:bg-white/[.07] hover:text-white",
+                            : "text-hero-fg/70 hover:bg-hero-fg/[.07] hover:text-hero-fg",
                         )}
                       >
                         {active && (
@@ -563,14 +563,14 @@ export function MapHero({
                             {toFaDigits(counts[m.id] ?? 0)}
                           </span>
                         )}
-                        <span className={cn("flex size-8 items-center justify-center overflow-hidden rounded-xl", active ? "bg-white/95" : "bg-white/[.06]")}>
+                        <span className={cn("flex size-8 items-center justify-center overflow-hidden rounded-xl", active ? "bg-white/95" : "bg-hero-fg/[.06]")}>
                           {m.art ? (
                             <OccasionIcon name={m.art} className="size-7" />
                           ) : m.img ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={m.img} alt="" className="size-8 object-contain transition-transform duration-300 group-hover:scale-110" />
                           ) : (
-                            <Icon name={m.icon ?? "sparkles"} className={cn("size-[18px]", active ? "text-brand-600" : "text-brand-300")} />
+                            <Icon name={m.icon ?? "sparkles"} className={cn("size-[18px]", active ? "text-brand-600" : "text-brand-500 dark:text-brand-300")} />
                           )}
                         </span>
                         <span className="whitespace-nowrap">{m.label}</span>
@@ -582,9 +582,9 @@ export function MapHero({
                       type="button"
                       onClick={() => setMore((v) => !v)}
                       aria-expanded={more}
-                      className="flex w-[4.2rem] shrink-0 flex-col items-center justify-center gap-1 rounded-[1.15rem] px-1.5 pb-2 pt-2.5 text-[11px] font-bold text-white/60 transition hover:bg-white/[.07] hover:text-white"
+                      className="flex w-[4.2rem] shrink-0 flex-col items-center justify-center gap-1 rounded-[1.15rem] px-1.5 pb-2 pt-2.5 text-[11px] font-bold text-hero-fg/60 transition hover:bg-hero-fg/[.07] hover:text-hero-fg"
                     >
-                      <span className="flex size-8 items-center justify-center rounded-xl bg-white/[.06]">
+                      <span className="flex size-8 items-center justify-center rounded-xl bg-hero-fg/[.06]">
                         <Icon name={more ? "minus" : "plus"} className="size-[18px]" />
                       </span>
                       {more ? "کمتر" : "بیشتر"}
@@ -596,14 +596,14 @@ export function MapHero({
               {/* wish search — gradient brand ring, logo as the send button */}
               <form onSubmit={onSubmit} role="search" className="w-full">
                 <div className="rounded-[1.7rem] bg-gradient-to-l from-brand-400 via-[#FFC59B] to-brand-600 p-[1.5px] shadow-[0_18px_50px_rgba(242,98,14,.25)]">
-                  <div className="flex items-center gap-2 rounded-[calc(1.7rem-1.5px)] bg-[#1f140c]/95 p-1.5 ps-5 backdrop-blur-xl">
+                  <div className="flex items-center gap-2 rounded-[calc(1.7rem-1.5px)] bg-hero-panel/95 p-1.5 ps-5 backdrop-blur-xl">
                     <input
                       type="search"
                       value={text}
                       onChange={(e) => setText(e.target.value)}
                       placeholder={placeholder}
                       aria-label="بگو دنبال چه جور جایی هستی"
-                      className="h-12 min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/40"
+                      className="h-12 min-w-0 flex-1 bg-transparent text-[15px] text-hero-fg outline-none placeholder:text-hero-fg/40"
                     />
                     <button
                       type="submit"
@@ -625,7 +625,7 @@ export function MapHero({
           {!loaderGone && (
             <div
               className={cn(
-                "absolute inset-0 z-[1100] flex items-center justify-center bg-[#16100b] transition-opacity duration-500 ease-out",
+                "absolute inset-0 z-[1100] flex items-center justify-center bg-hero transition-opacity duration-500 ease-out",
                 loaderHiding ? "pointer-events-none opacity-0" : "opacity-100",
               )}
               onAnimationIteration={onLoaderCycle}
@@ -633,7 +633,7 @@ export function MapHero({
                 if (e.target === e.currentTarget && loaderHiding) setLoaderGone(true);
               }}
             >
-              <LogoLoader label="نقشه‌ی تهران داره باز می‌شه" />
+              <LogoLoader tone="hero" label="نقشه‌ی تهران داره باز می‌شه" />
             </div>
           )}
         </div>
@@ -644,28 +644,28 @@ export function MapHero({
         <LogoGlyph
           animate="none"
           title=""
-          className="pointer-events-none absolute -top-10 left-1/2 h-[26rem] w-auto -translate-x-1/2 text-white opacity-[.025]"
+          className="pointer-events-none absolute -top-10 left-1/2 h-[26rem] w-auto -translate-x-1/2 text-hero-fg opacity-[.025]"
         />
         <div className="container-app relative pb-14 pt-4 text-center">
-          <h1 className="mx-auto max-w-3xl text-[1.9rem] font-black leading-[1.45] !text-white sm:text-5xl sm:leading-[1.35]">
+          <h1 className="mx-auto max-w-3xl text-[1.9rem] font-black leading-[1.45] !text-hero-fg sm:text-5xl sm:leading-[1.35]">
             بگو چه حالی داری،
             <br />
             <span className="relative inline-flex items-baseline gap-2.5">
               <LogoGlyph animate="loop" className="h-[0.78em] w-auto translate-y-[0.06em]" title="" />
-              <span className="bg-gradient-to-l from-brand-300 via-[#FFC59B] to-brand-500 bg-clip-text text-transparent">جایی‌رو</span>
+              <span className="bg-gradient-to-l from-brand-500 via-brand-400 to-brand-700 bg-clip-text dark:from-brand-300 dark:via-[#FFC59B] dark:to-brand-500 text-transparent">جایی‌رو</span>
             </span>{" "}
             جاش رو پیدا می‌کنه.
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-8 text-white/65 sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-8 text-hero-fg/65 sm:text-base">
             از دونفره و دورهمی تا یه برگر خوب؛ دسته رو عوض کن، جاهاش روی نقشه روشن می‌شن. روی هر جا بزنی کارتش همین‌جا باز می‌شه.
           </p>
 
           {/* results for the current category / wish / area — tapping one opens it on the map */}
           {lit && lit.length > 0 && (
             <div className="mx-auto mt-8 max-w-5xl">
-              <div className="mb-3 flex items-center justify-between gap-3 text-sm text-white/70">
+              <div className="mb-3 flex items-center justify-between gap-3 text-sm text-hero-fg/70">
                 <span>
-                  <b className="text-white tnum">{toFaDigits(lit.length)}</b> جا
+                  <b className="text-hero-fg tnum">{toFaDigits(lit.length)}</b> جا
                   {filter ? <> برای «{filter.label}»</> : null}
                   {area ? <> در محدوده‌ی انتخابی</> : null}
                 </span>
@@ -679,8 +679,8 @@ export function MapHero({
                       type="button"
                       onClick={() => focusPlace(v.id)}
                       className={cn(
-                        "group flex w-64 shrink-0 items-center gap-3 rounded-2xl border bg-white/[.05] p-2 text-right transition hover:border-brand-400/50 hover:bg-white/[.09] sm:w-auto",
-                        v.id === selectedId ? "border-brand-400/70" : "border-white/10",
+                        "group flex w-64 shrink-0 items-center gap-3 rounded-2xl border bg-white/80 p-2 text-right transition hover:border-brand-400/50 hover:bg-white sm:w-auto dark:bg-white/[.05] dark:hover:bg-white/[.09]",
+                        v.id === selectedId ? "border-brand-400/70" : "border-hero-fg/10",
                       )}
                     >
                       <span className={cn("size-14 shrink-0 overflow-hidden rounded-xl", cover.tint)}>
@@ -693,10 +693,10 @@ export function MapHero({
                         />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate font-bold text-white">{v.name}</span>
-                        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-white/55">
+                        <span className="block truncate font-bold text-hero-fg">{v.name}</span>
+                        <span className="mt-0.5 flex items-center gap-1.5 text-xs text-hero-fg/55">
                           {v.avg_rating > 0 && (
-                            <span className="inline-flex items-center gap-0.5 font-bold text-white/85 tnum">
+                            <span className="inline-flex items-center gap-0.5 font-bold text-hero-fg/85 tnum">
                               <Icon name="star" className="size-3 fill-warning text-warning" strokeWidth={1.4} />
                               {toFaDigits(v.avg_rating.toFixed(1))}
                             </span>
@@ -711,20 +711,20 @@ export function MapHero({
             </div>
           )}
 
-          <dl className="mx-auto mt-10 flex max-w-md items-center justify-center divide-x divide-x-reverse divide-white/10 text-center">
+          <dl className="mx-auto mt-10 flex max-w-md items-center justify-center divide-x divide-x-reverse divide-hero-fg/10 text-center">
             {[
               { k: "جای ثبت‌شده", v: stats.vendors },
               { k: "تجربه‌ی واقعی", v: stats.reviews },
               { k: "عضو کامیونیتی", v: stats.members },
             ].map((s) => (
               <div key={s.k} className="flex-1 px-4">
-                <dd className="text-2xl font-black text-white tnum">{toFaDigits(s.v)}</dd>
-                <dt className="mt-0.5 text-xs text-white/50">{s.k}</dt>
+                <dd className="text-2xl font-black text-hero-fg tnum">{toFaDigits(s.v)}</dd>
+                <dt className="mt-0.5 text-xs text-hero-fg/50">{s.k}</dt>
               </div>
             ))}
           </dl>
         </div>
-        <div className="to-page-canvas h-16 bg-gradient-to-b from-[#16100b]" />
+        <div className="to-page-canvas h-16 bg-gradient-to-b from-hero" />
       </div>
     </section>
   );

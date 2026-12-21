@@ -42,6 +42,8 @@ const config: Config = {
         canvas: v("canvas"),
         // Always-dark (does not change with the theme): overlays on photos, toasts.
         night: "#1F1812",
+        // home map hero: its own neutrals, light or dark with the site theme (globals.css .jh-scope)
+        hero: { DEFAULT: v("hero"), panel: v("hero-panel"), fg: v("hero-fg") },
       },
       fontFamily: {
         sans: ["Vazirmatn", "IRANSansX", "system-ui", "Tahoma", "Arial", "sans-serif"],
